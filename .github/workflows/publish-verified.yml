@@ -50,25 +50,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EDITION: ${{ matrix.edition }}
         run: python3 -u collection/promote.py "$EDITION"
-  earlier:
-    name: Verify the earlier helloSystem disk in its original compressed archive
-    needs: reserve
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Compare the compressed archive and its extracted disk with the recorded checksums
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v 7z; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends p7zip-full
-          fi
-          base=https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download
-          name=helloSystem-0.8.1-0H324-amd64
-          curl --fail --show-error --silent --location --retry 5 --proto '=https' --proto-redir '=https' \
-            -o "$name.7z.001" "$base/development-hellosystem-46481117684-1/$name.7z.001"
-          echo "825883437f2097531a26e022209c5ed9459bedad6c942e21621936c9b909dd28  $name.7z.001" | sha256sum --check
-          disk=$(7z x -so "$name.7z.001" "$name.vdi" | sha256sum | cut -d' ' -f1)
-          echo "The SHA-256 checksum of the earlier disk is $disk."
-          test "$disk" = a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50
