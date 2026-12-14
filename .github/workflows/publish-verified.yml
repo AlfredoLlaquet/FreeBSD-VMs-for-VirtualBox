@@ -51,24 +51,23 @@ jobs:
           EDITION: ${{ matrix.edition }}
         run: python3 -u collection/promote.py "$EDITION"
 
-  remove-redundant-copies:
-    name: Remove the six verified duplicate disk downloads
+  earlier-archive:
+    name: Keep the earlier helloSystem archive and link the current ZIP
     if: >-
       github.repository == 'AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox' &&
-      github.event.before == '7e18f42f17dfc2d0ee3ad86ff74e3706a5c2bb6a' &&
-      github.event.head_commit.message == 'Remove the six verified duplicate disk downloads and direct readers to the current helloSystem ZIP'
+      github.event.before == 'a2522f22dddf2c33af941c233f96255089a97221' &&
+      github.event.head_commit.message == 'Remove the earlier standalone helloSystem disk before updating its archived release notes'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
-      actions: write
+      actions: read
     steps:
-      - name: Verify the six copies, preserve the archives and correct the old helloSystem notes
+      - name: Check the archive and remove only the verified standalone disk before editing the notes
         env:
           GH_TOKEN: ${{ github.token }}
         shell: python
         run: |
-          """Remove six individually verified standalone disks after publication on December 14."""
           import hashlib
           import json
           import os
@@ -77,78 +76,10 @@ jobs:
 
           REPO = "AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox"
           HOME = "https://github.com/" + REPO
-          OLD = [[463773149,
-            'development-hellosystem-46482003026-1',
-            [813894643,
-             'helloSystem-0.8.1-0H324-amd64.7z.001',
-             1109202062,
-             'sha256:8c9409bf66d1c5c356874a4d948013a2493eb7661f06541f61c982c901b83c7c'],
-            [813894648,
-             'helloSystem-0.8.1-0H324-amd64.vdi',
-             1818427904,
-             'sha256:971fe258982fefa02f0dcbf47e1c8fddef1c686e980d697784bb469c6c4eaf9c'],
-            'af10099c8c30da7ce9ac2eeff4e42e5a9d5699acef66697acae5de36237a3e3a'],
-           [463770699,
-            'development-hellosystem-46481117684-1',
-            [813887286,
-             'helloSystem-0.8.1-0H324-amd64.7z.001',
-             1109509737,
-             'sha256:825883437f2097531a26e022209c5ed9459bedad6c942e21621936c9b909dd28'],
-            [813887291,
-             'helloSystem-0.8.1-0H324-amd64.vdi',
-             1819476480,
-             'sha256:a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50'],
-            'c974bc6b127d9aed185629dfce946c1537e4c24a451c41efb49a7fad48fd8301']]
-          COPIES = [[15409820334,
-            46482003026,
-            'helloSystem-0.8.1-0H324-amd64.vdi',
-            1818427904,
-            'sha256:971fe258982fefa02f0dcbf47e1c8fddef1c686e980d697784bb469c6c4eaf9c'],
-           [15407409028,
-            46481117684,
-            'helloSystem-0.8.1-0H324-amd64.vdi',
-            1819476480,
-            'sha256:a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50'],
-           [15369355417,
-            46395902428,
-            'GhostBSD-26.3.R15.1p6-MATE-amd64.vdi',
-            3631415808,
-            'sha256:3e199fa73fbc7b45fd046bfef379f6f93c1b65aac1f7e2da2c9768729e58c4f8'],
-           [15367271112,
-            46395026108,
-            'NomadBSD-141R-20240711-Xfce-amd64.vdi',
-            5253562880,
-            'sha256:accce49142c0e3ac7a536863c4eb235cfdc7134f4b2bf2b21539fd197ec0e8aa']]
-          PUBLIC = [[481079413,
-            'virtualbox-2026.12.14-hellosystem',
-            [[877687875,
-              'helloSystem-0.8.1-0H324-amd64.zip',
-              1245597644,
-              'sha256:af0078aed402ce97c254c901ff5671dd253eafa6694762a53dcf31c23a4111d8']],
-            'sha256:971fe258982fefa02f0dcbf47e1c8fddef1c686e980d697784bb469c6c4eaf9c'],
-           [481079146,
-            'virtualbox-2026.12.14-ghostbsd',
-            [[877686143,
-              'GhostBSD-26.3.R15.1p6-MATE-amd64.z01',
-              2146435072,
-              'sha256:d0873d0be353561769a6798ef0b9cbef1b462318dcce0ef927e753bc8d6f81ef'],
-             [877686141,
-              'GhostBSD-26.3.R15.1p6-MATE-amd64.zip',
-              662249078,
-              'sha256:6d224cba481c5669d5c6538542c1b1ff7aa279508110c86f05989219fc6d4d91']],
-            'sha256:3e199fa73fbc7b45fd046bfef379f6f93c1b65aac1f7e2da2c9768729e58c4f8'],
-           [481080052,
-            'virtualbox-2026.12.14-nomadbsd',
-            [[877687907,
-              'NomadBSD-141R-20240711-Xfce-amd64.z01',
-              2146435072,
-              'sha256:268d105b71b4133a5e181095570e105d8b9d8856fea9fa1efdd40d3f343926ca'],
-             [877687914,
-              'NomadBSD-141R-20240711-Xfce-amd64.zip',
-              1125122439,
-              'sha256:3fe15c198109ba54ab9664a28b7e1e83b92bb7edf4af3f375deb7413e108587c']],
-            'sha256:accce49142c0e3ac7a536863c4eb235cfdc7134f4b2bf2b21539fd197ec0e8aa']]
-          EARLY = "sha256:a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50"
+          PATH = "releases/463770699"
+          ARCHIVE = [813887286, 'helloSystem-0.8.1-0H324-amd64.7z.001', 1109509737, 'sha256:825883437f2097531a26e022209c5ed9459bedad6c942e21621936c9b909dd28']
+          DISK = [813887291, 'helloSystem-0.8.1-0H324-amd64.vdi', 1819476480, 'sha256:a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50']
+          ORIGINAL = "c974bc6b127d9aed185629dfce946c1537e4c24a451c41efb49a7fad48fd8301"
           ZIP = HOME + "/releases/download/virtualbox-2026.12.14-hellosystem/helloSystem-0.8.1-0H324-amd64.zip"
 
 
@@ -170,18 +101,6 @@ jobs:
               return [asset["id"], asset["name"], asset["size"], asset["digest"]]
 
 
-          def inspected_release(record):
-              rid, tag, archive, disk, original = record
-              release = api(f"releases/{rid}")
-              require(release["id"] == rid and release["tag_name"] == tag and release["prerelease"]
-                      and not release["draft"] and not release["immutable"], tag)
-              assets = [identity(a) for a in release["assets"]]
-              require(archive in assets and all(a in [archive, disk] for a in assets), tag)
-              require(archive[1].endswith(".7z.001") and disk[1].endswith(".vdi"), tag)
-              body = release["body"].replace("\r\n", "\n").strip()
-              return assets, body, hashlib.sha256(body.encode()).hexdigest() == original
-
-
           def revised(body):
               details = body.split("\n\n", 1)[1]
               details = details.replace("/blob/development/README.md#set-up-virtualbox", "#create-your-virtual-machine")
@@ -190,64 +109,50 @@ jobs:
                       f"download the [helloSystem ZIP]({ZIP}).\n\n" + details)
 
 
+          def read_release():
+              release = api(PATH)
+              require(release["id"] == 463770699 and release["tag_name"] == "development-hellosystem-46481117684-1"
+                      and release["prerelease"] and not release["draft"], "the original test release")
+              assets = [identity(a) for a in release["assets"]]
+              require(ARCHIVE in assets and all(a in [ARCHIVE, DISK] for a in assets), "the original compressed copy")
+              return release, assets, release["body"].replace("\r\n", "\n").strip()
+
+
           def main():
               require(os.environ["GITHUB_REPOSITORY"] == REPO, "the repository")
-              require(api("actions/runs/49207212071")["conclusion"] == "success", "the publication run")
-              confirmed = {EARLY}
-              for rid, tag, parts, checksum in PUBLIC:
-                  release = api(f"releases/{rid}")
-                  require(release["tag_name"] == tag and release["immutable"] and not release["draft"]
-                          and not release["prerelease"], tag)
-                  available = [identity(a) for a in release["assets"]]
-                  require(parts and all(part in available for part in parts), tag)
-                  confirmed.add(checksum)
-              require(len(confirmed) == 4, "the four disk checksums")
-              updates = []
-              for record in OLD:
-                  rid, tag, archive, disk, original = record
-                  assets, body, unchanged = inspected_release(record)
-                  require(disk[3] in confirmed and (unchanged or ZIP in body), tag)
-                  require(archive[3][7:] in body and disk[3][7:] in body and tag.split("-")[-2] in body, tag)
-                  if disk[3] == EARLY:
-                      require(archive[3] == "sha256:825883437f2097531a26e022209c5ed9459bedad6c942e21621936c9b909dd28",
-                              "the original 7-Zip backup")
-                  updates.append((record, revised(body) if unchanged else body))
-              items = api("actions/artifacts?per_page=100")
-              require(items["total_count"] <= 100, "the artifact list")
-              artifacts = {a["id"]: a for a in items["artifacts"]}
-              for aid, run, name, size, checksum in COPIES:
-                  require(checksum in confirmed and name.endswith(".vdi"), name)
-                  if aid in artifacts:
-                      a = artifacts[aid]
-                      require((a["name"], a["workflow_run"]["id"], a["size_in_bytes"], a["digest"]) ==
-                              (name, run, size, checksum), aid)
-              print("Confirmed the compressed backups and the exact standalone files.")
-              for aid, run, name, size, checksum in COPIES:
-                  if aid in artifacts:
-                      api(f"actions/artifacts/{aid}", "DELETE")
-                      print("Removed the temporary disk copy", aid, name)
-              for record, notes in updates:
-                  rid, tag, archive, disk, original = record
-                  assets, body, unchanged = inspected_release(record)
-                  if unchanged:
-                      api(f"releases/{rid}", "PATCH", body=notes)
-                  for _ in range(10):
-                      assets, body, _ = inspected_release(record)
-                      if body == notes:
-                          break
-                      time.sleep(2)
-                  require(body == notes and ZIP in body, "the current ZIP link in " + tag)
-                  if disk in assets:
-                      api(f"releases/assets/{disk[0]}", "DELETE")
-                      print("Removed only the separate disk", disk[0], "from", tag)
-              for _ in range(10):
-                  left = {a["id"] for a in api("actions/artifacts?per_page=100")["artifacts"]}
-                  if not left.intersection(a[0] for a in COPIES) and all(
-                          inspected_release(record)[:2] == ([record[2]], notes) for record, notes in updates):
-                      print("Verified both historical releases, their original archives and the four removals from Actions.")
+              job = api("actions/jobs/151380367970")
+              require(job["run_id"] == 49207212071 and job["conclusion"] == "success" and
+                      job["head_sha"] == "13a568ed8937253a9925eca9f0fcb15d59f0c3b2", "the recovery check")
+              current = api("releases/481079413")
+              require(current["immutable"] and any(
+                  a["browser_download_url"] == ZIP and a["digest"] ==
+                  "sha256:af0078aed402ce97c254c901ff5671dd253eafa6694762a53dcf31c23a4111d8"
+                  for a in current["assets"]), "the current ZIP")
+              old, assets, notes = read_release()
+              if assets == [ARCHIVE] and ZIP in notes:
+                  print("The old archive is intact and the notes point to the verified ZIP.")
+                  return
+              require(hashlib.sha256(notes.encode()).hexdigest() == ORIGINAL, "the original notes")
+              updated = revised(notes)
+              if DISK in assets:
+                  require(not old["immutable"] and DISK[0] == 813887291 and DISK[1].endswith(".vdi"),
+                          "the standalone copy in the earlier test release")
+                  api("releases/assets/813887291", "DELETE")
+                  print("Removed the earlier standalone disk. The 7-Zip archive holds the verified copy.")
+              for _ in range(15):
+                  old, assets, body = read_release()
+                  if assets == [ARCHIVE]:
+                      break
+                  time.sleep(2)
+              require(assets == [ARCHIVE] and body == notes, "the archive and release notes before the edit")
+              api(PATH, "PATCH", body=updated)
+              for _ in range(15):
+                  old, assets, body = read_release()
+                  if assets == [ARCHIVE] and body == updated:
+                      print("Confirmed the original archive and the link to the current ZIP.")
                       return
                   time.sleep(2)
-              raise RuntimeError("Check the remaining files before trying again.")
+              raise RuntimeError("Check the archived release and the current ZIP link.")
 
 
           if __name__ == "__main__":
