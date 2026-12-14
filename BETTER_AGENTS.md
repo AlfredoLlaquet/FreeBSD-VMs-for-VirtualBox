@@ -130,16 +130,16 @@ Prepare and check new trial ZIPs separately. For a promotion, review each editio
 
 On the designated working branch, a commit that changes the release list, publication script or publication workflow can start the jobs. Begin the commit message with `Publish the verified VirtualBox ZIP files` only after Alfredo authorizes publication. Record the run number here. If a job fails, inspect the tag, draft and uploaded checksums before retrying only that job. Never move a published tag. Update the public guide and verification record after the downloads pass. Check every download link before advancing `main`.
 
-The [separate check of the earlier helloSystem disk](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49207212071/job/151378396695) recovered the disk with SHA-256 `a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50` from its original 7-Zip archive. The current ZIP contains a different installation. Only the current ZIP appears in the download table.
+### The helloSystem download and historical copies
+
+The [separate check of the earlier helloSystem disk](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49207212071/job/151380367970) recovered the disk with SHA-256 `a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50` from its original 7-Zip archive. The current ZIP contains a different installation. Only the current ZIP appears in the download table.
+
+[Run 49209667392](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49209667392) checked all six redundant copies and removed four temporary disk downloads from GitHub Actions. The job edited the notes on the [November 30 test release from run 46482003026](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) first. GitHub locked the release when the notes changed. The job stopped with the standalone disk still attached. Its SHA-256 checksum matches the disk inside the current ZIP. The old release also holds the original compressed archive. Leave that release intact.
+
+[Run 49209919983](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49209919983) removed the standalone disk from the [earlier test release](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46481117684-1) before editing its notes. Both releases now point readers to the same current ZIP. Both old archives kept their original identifiers, sizes and SHA-256 checksums. All 15 other Actions files and every other release file also matched the records taken before cleanup. The temporary cleanup jobs have been removed from the workflow.
+
+For future promotions, complete any approved removal from an editable test release before editing its notes. Check the compressed backup first. A change to the notes can lock all remaining attachments.
 
 ### Checks before promotion
 
-The link checks covered every archive part, release page, screenshot and relative link in the guides. The README updater reproduced the same public links from both the old and new tables and rejected a simulated change in file size. The publication tests covered a delayed draft, a missing draft and a retry of an already published release. After checking the downloads, confirm that `main` is an ancestor of the approved revision, advance it without forcing the update, and compare the two remote branch positions.
-
-### Cleaning up the old downloads
-
-[Run 49209667392](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49209667392) verified the six copies and removed the four standalone disks from Actions. All 15 other artifacts matched their original sizes and checksums. The job updated the notes on release 463773149 to link to the current ZIP. GitHub marked that test release immutable when the notes changed. The job stopped because the standalone disk was still attached. Preserve that release and its archive.
-
-The remaining test release, 463770699, was still editable. The temporary job in `.github/workflows/publish-verified.yml` checks the successful recovery from the original archive, its exact checksum and the current ZIP. It removes only the authorized standalone copy 813887291 before it edits the notes. Check the run and confirm that the archive remains available. Remove the temporary job before promotion. The seven public releases and all extracted disks have passed verification.
-
-The temporary job is in [run 49209919983](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49209919983) at revision `64eebe8251f6793f7f91c3a11914544ed88c6ec1`. Only the job named “Keep the earlier helloSystem archive and link the current ZIP” should run. The publication jobs must stay skipped.
+The link checks covered every archive part, release page, screenshot and relative link in the guides. The README updater reproduced the same public links from both the old and new tables and rejected a simulated change in file size. The publication tests covered a delayed draft, a missing draft and a retry of an already published release. Before each promotion, confirm that `main` is an ancestor of the approved revision. Advance it without forcing the update, then compare the two branch positions on GitHub.
