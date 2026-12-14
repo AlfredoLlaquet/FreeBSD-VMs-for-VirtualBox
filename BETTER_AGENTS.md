@@ -126,3 +126,5 @@ The starting revision was `63165debadb83eb0243ff80b8efff4ffe2562f61`. The earlie
 Verify the earlier helloSystem disk separately in the compressed archive from run 46481117684. It differs from the later disk. Before removing the two standalone release assets and four temporary disk copies, check the checksum of each against a recoverable compressed copy. Leave all compressed files intact.
 
 The preparation commit is on GitHub. All relative links, nested contents links, workflow definitions, guide checksums, and simulated publication and retry checks passed locally. The next step is the publication run for December 14. Locate it by the commit that records the publication date in `collection/verified-releases.json`.
+
+[Publication run 49207212071](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49207212071) uses revision `13a568ed8937253a9925eca9f0fcb15d59f0c3b2`. Inspect each job for its final result before updating the download links.
