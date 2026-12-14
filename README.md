@@ -4,11 +4,50 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 Choose one of four desktops for FreeBSD 15.1, or try GhostBSD, NomadBSD or helloSystem with the desktop each project supplies. Download a virtual hard disk and start the installed system in a window on your computer. Each edition is a separate download.
 
-**Also in this collection** · [Other BSD desktops](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/tree/development) · [OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox/tree/development)
+**Also in this collection** · [Other BSD desktops](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox) · [OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox)
+
+## Contents
+
+- [Choose your desktop](#choose-your-desktop)
+- [Download and extract your virtual disk](#download-and-extract-your-virtual-disk)
+- [Create your virtual machine](#create-your-virtual-machine)
+- [Configure your virtual machine](#configure-your-virtual-machine)
+- [Start your virtual machine](#start-your-virtual-machine)
+- [Sign in and change your passwords](#sign-in-and-change-your-passwords)
+- [Using your edition](#using-your-edition)
+  - [Xfce](#xfce)
+  - [GNOME](#gnome)
+  - [KDE Plasma](#kde-plasma)
+  - [cwm](#cwm)
+  - [GhostBSD](#ghostbsd)
+  - [NomadBSD](#nomadbsd)
+  - [helloSystem](#hellosystem)
+- [Shut down your virtual machine](#shut-down-your-virtual-machine)
+- [Troubleshooting](#troubleshooting)
+- [About the Author](#about-the-author)
+- [Nerd Section](#nerd-section)
+  - [How the image is prepared and verified](#how-the-image-is-prepared-and-verified)
+    - [Turning a cloud disk into a desktop disk](#turning-a-cloud-disk-into-a-desktop-disk)
+    - [From the package checkpoint to a portable VDI](#from-the-package-checkpoint-to-a-portable-vdi)
+    - [A login test with a keyboard, a screen, and a witness](#a-login-test-with-a-keyboard-a-screen-and-a-witness)
+  - [How the three distributions supply their desktops](#how-the-three-distributions-supply-their-desktops)
+    - [GhostBSD and the ZFS snapshot](#ghostbsd-and-the-zfs-snapshot)
+    - [NomadBSD and the space after the last partition](#nomadbsd-and-the-space-after-the-last-partition)
+    - [helloSystem and the live installer](#hellosystem-and-the-live-installer)
+  - [Why the download, the extracted file and the virtual disk have different sizes](#why-the-download-the-extracted-file-and-the-virtual-disk-have-different-sizes)
+  - [Why GNOME and Plasma take different routes to the screen](#why-gnome-and-plasma-take-different-routes-to-the-screen)
+  - [Following a keystroke through the cwm edition](#following-a-keystroke-through-the-cwm-edition)
+  - [What the guest can see of its host](#what-the-guest-can-see-of-its-host)
+  - [Reading the release evidence and checking a download](#reading-the-release-evidence-and-checking-a-download)
+    - [Did the whole download arrive?](#did-the-whole-download-arrive)
+    - [How a new guide reaches an existing disk](#how-a-new-guide-reaches-an-existing-disk)
+  - [License](#license)
 
 ## Choose your desktop
 
 You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bit Intel or AMD computer. These disks cannot run in VirtualBox on an Apple silicon Mac or an Arm-based Windows PC. The instructions below use the English menus in VirtualBox 7.2.22. The RAM and processor settings are for one running machine.
+
+[NomadBSD](#nomadbsd) and [helloSystem](#hellosystem) use older FreeBSD versions that the FreeBSD Project no longer supports.
 
 | Edition | Desktop | RAM (MB) | Processors | Download size | Download |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -27,6 +66,8 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 3. In the extracted folder, find the file ending in **`.vdi`**. That is your virtual hard disk. For example, the FreeBSD Xfce disk is named `FreeBSD-15.1-Xfce-amd64.vdi`. Leave the disk in that folder once you attach it to VirtualBox. The accompanying `START-HERE.txt` contains these instructions with the settings for your edition.
 
 On a **FreeBSD host**, you can extract any edition from a terminal. If you don’t have 7-Zip, install it as root with `pkg install 7-zip`. In a terminal in your download folder, run `7zz x FreeBSD-15.1-Xfce-amd64.zip` for FreeBSD Xfce. For a different edition, use the name of its file ending in `.zip`.
+
+You can [check the download and the extracted disk](#did-the-whole-download-arrive) **before adding the disk to VirtualBox**. Once you add the disk, VirtualBox can change its contents.
 
 ## Create your virtual machine
 
@@ -75,7 +116,9 @@ Select your machine in VirtualBox Manager and **click Start**. A new window show
 | NomadBSD | NomadBSD signs you in as `nomad`. The desktop has a black background, a panel along the top and a row of application icons at the bottom. |
 | helloSystem | helloSystem signs you in as `desktop`. You’ll see a menu bar across the top and **Trash** in the lower right. No window needs to be open. |
 
-If an automatic sign-in ever stops at a login screen, use the username in the table and the initial password `OpenSesame`. The initial passwords are public. To change them on your copy, first open a terminal.
+If GhostBSD, NomadBSD or helloSystem asks you to sign in, enter the username in the table and your password. The initial password is `OpenSesame`.
+
+**Both initial passwords are public.** Change them before you let anyone connect to the machine over a network. First, open a terminal inside the virtual machine.
 
 | Edition | How to open a terminal |
 | --- | --- |
@@ -205,7 +248,7 @@ The [independent verification record](docs/verification.md) identifies the origi
 
 ### How the image is prepared and verified
 
-For the original Xfce, GNOME, KDE Plasma, and cwm editions, the first time the build starts FreeBSD, there is already an operating system on the disk. There is no graphical login, and the disk has yet to grow to its advertised size. By the time the same installation reaches VirtualBox, it can accept a password at a greeter, open a window, and bring up a network connection. The work in between explains a few otherwise curious choices, including why the Plasma edition uses an older package branch and recommends a single virtual CPU.
+The Xfce, GNOME, KDE Plasma, and cwm editions start with a disk that already has FreeBSD installed. The build increases the disk’s capacity, installs the desktop, and sets up the graphical sign-in screen. The tests that follow explain two otherwise curious choices for Plasma. We used an older set of packages and recommend a single virtual processor.
 
 #### Turning a cloud disk into a desktop disk
 
@@ -262,6 +305,8 @@ A visible wallpaper was an incomplete test of this desktop. Filer could draw it 
 ### Why the download, the extracted file and the virtual disk have different sizes
 
 Consider the Plasma edition. The download size in the table is the sum of all the ZIP parts. Once extracted, the VDI takes up **14,966,522,368 bytes** on the host. VirtualBox presents a **48 GiB** disk, and `df -h /` in the guest reports a **45G** UFS root filesystem. Compression accounts for the download size. The VDI allocates space on the host as the guest writes to new blocks. The controller advertises the full capacity in GiB (1,073,741,824 bytes each), and the guest reports what one filesystem can use after partitioning and filesystem bookkeeping. [Plasma disk inventory](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/IMAGE-INFO.txt)
+
+To see how FreeBSD divides the virtual disk, open a terminal in the FreeBSD Plasma machine and run these three commands.
 
 ```sh
 gpart show -l
@@ -321,9 +366,9 @@ The release page also lets you read the guide and the disk information before do
 
 #### Did the whole download arrive?
 
-Save `SHA256SUMS-downloads.txt` in the folder containing the ZIP file and any numbered parts. The first column lists each file’s SHA-256 checksum, a 64-digit hexadecimal number calculated from the contents of the file. The second column gives its name.
+Find your desktop under [Using your edition](#using-your-edition) and follow its **Release files and verification report** link. Under **Assets**, download `SHA256SUMS-downloads.txt` to the folder containing the ZIP file and any numbered parts. The first column lists each file’s SHA-256 checksum, a 64-digit hexadecimal number calculated from the contents of the file. The second column gives its name.
 
-On Linux, open a terminal in that folder and run `sha256sum -c SHA256SUMS-downloads.txt`. The command checks all the parts. To check a single part on another system, use the appropriate command below. Replace `filename` with the name of the part you are checking and compare the result with the number beside that name.
+On Linux, open a terminal in that folder and run `sha256sum -c SHA256SUMS-downloads.txt`. You should see `OK` beside each filename. On the other systems below, open a terminal or PowerShell in the same folder and check each part in turn. Replace `filename` with the name of the part you are checking and compare the result with the number beside that name. Uppercase and lowercase letters count as a match.
 
 | System | Command |
 | --- | --- |
@@ -331,7 +376,9 @@ On Linux, open a terminal in that folder and run `sha256sum -c SHA256SUMS-downlo
 | macOS | `shasum -a 256 filename` |
 | Windows PowerShell | `Get-FileHash filename -Algorithm SHA256` |
 
-If a checksum differs, download that part again. After extraction, use the same procedure with the disk named in `SHA256SUMS`. **Check the disk before attaching it to VirtualBox.** Registering the disk can change its header. Starting the guest will change its contents.
+If a checksum differs, download that part again and repeat the check. Once all parts match, extract the archive if you haven’t already done so. If you had to replace a part, extract the corrected archive into a new folder.
+
+**Check the disk before adding it to VirtualBox.** Registering the disk can change its header. Starting the guest will change its contents. Open a terminal in the folder where you extracted the disk. On Linux, run `sha256sum -c SHA256SUMS`. On the other systems, use the command in the table with the name of the `.vdi` file and compare the result with the checksum in `SHA256SUMS`. If the numbers differ, leave that copy of the disk untouched and extract a fresh copy from the verified ZIP into another folder.
 
 #### How a new guide reaches an existing disk
 

@@ -1,12 +1,20 @@
 # Independent checks of the FreeBSD downloads
 
-These checks took place on December 11, 2026. The setup walkthrough used Oracle VirtualBox 7.2.22 r175245 on Debian 13 for x86-64. The test computer ran Debian kernel 6.12.117 in QEMU using software emulation. Xvfb provided an X11 display for the English VirtualBox Manager.
+On December 11, 2026, reviewers checked the [setup instructions](../README.md#create-your-virtual-machine) and all seven ZIP downloads. The [download table](../README.md#choose-your-desktop) offers the same archives the reviewers checked.
 
-For each edition, the reviewer created a new machine in the graphical interface, chose an existing test disk, clicked **Finish**, and moved the disk from IDE to SATA port 0. After the reviewer clicked **OK**, VirtualBox reported the expected operating system profile, base memory, processor count, firmware, USB tablet, USB controller, graphics controller, video memory, 3D setting, and network adapter. Each machine remained powered off. The walkthrough used empty example disks. The separate desktop tests start copies of the installed systems.
+## VirtualBox settings
 
-All seven public virtual disks matched their originals. The table gives the original and newly calculated SHA-256 for each disk. The reviewers downloaded every ZIP part from GitHub without signing in, checked each part against its published checksum, and calculated the SHA-256 of every extracted disk. Each ZIP contained its disk and five accompanying files. The instructions and disk information inside each ZIP matched the copies on its release page.
+The setup walkthrough used Oracle VirtualBox 7.2.22 r175245 on Debian 13 for x86-64. The test computer ran Debian kernel 6.12.117 in QEMU using software emulation. Xvfb provided an X11 display for the English VirtualBox Manager.
 
-| Edition | Original VDI SHA-256 | Settings walkthrough | VDI SHA-256 from the new public ZIP |
+For each edition, the reviewer created a new machine in the graphical interface, chose an existing test disk, clicked **Finish**, and moved the disk from IDE to SATA port 0. After the reviewer clicked **OK**, VirtualBox reported the expected operating system profile, base memory, processor count, firmware, USB tablet, USB controller, graphics controller, video memory, 3D setting, and network adapter. The walkthrough used empty example disks and left each machine powered off. The [separate desktop tests](../README.md#how-the-image-is-prepared-and-verified) started copies of the installed systems.
+
+## Download checks
+
+The reviewers downloaded every ZIP part from GitHub without signing in, checked each part against its published checksum, and calculated the SHA-256 checksum of every extracted virtual disk. Each ZIP contained its disk and five accompanying files. The instructions and disk information inside each ZIP matched the copies on its release page.
+
+**All seven disks matched their originals.** The first checksum in each row links to the original release. The second links to the release with the ZIP archive. Both checksums identify the extracted virtual disk (`.vdi`). To check the compressed files themselves, follow [Did the whole download arrive?](../README.md#did-the-whole-download-arrive).
+
+| Edition | Original disk SHA-256 | Settings walkthrough | Disk SHA-256 after extraction from the ZIP |
 | --- | --- | --- | --- |
 | FreeBSD 15.1 with Xfce | [`8b768da4a64c6c3213d65c9803de813aff10e126b30ab4553c8413f3d164a3e5`](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46054179766-1) | Passed | [`8b768da4a64c6c3213d65c9803de813aff10e126b30ab4553c8413f3d164a3e5`](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-xfce-48839505945-1) |
 | FreeBSD 15.1 with GNOME | [`2b5618fc2b4b0e0141a9f34114c9aa5bea4d7fb72727421fa3e17f8bf69f0677`](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46054190246-1) | Passed | [`2b5618fc2b4b0e0141a9f34114c9aa5bea4d7fb72727421fa3e17f8bf69f0677`](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-gnome-48839505945-1) |

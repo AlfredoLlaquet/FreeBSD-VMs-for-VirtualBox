@@ -1,0 +1,337 @@
+{
+  "repository": "AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox",
+  "editions": {
+    "xfce": {
+      "source": "development-zip-xfce-48839505945-1",
+      "id": 478612265,
+      "job": 150175438871,
+      "tag": "virtualbox-2026.12.14-xfce",
+      "assets": {
+        "before-login.png": [
+          19949,
+          "3ca8574618827aa16d10d05e2845174b420914d6b03c079c3a7bb4833e3cdd1c"
+        ],
+        "desktop.png": [
+          124350,
+          "eb5f3963ed556ecb54d6ed01fec8d8d6c5385e2aaf9166624a6d8155e50c793d"
+        ],
+        "FreeBSD-15.1-Xfce-amd64.z01": [
+          2146435072,
+          "40b5abccf65bb0c3c93dabd6a3c846fcf8190d4c2ce351f9ad79fca05cc9ebd0"
+        ],
+        "FreeBSD-15.1-Xfce-amd64.zip": [
+          1440648018,
+          "53828970993d14adeaf6a8d70f4551a008b4dce6ad6e23ce61c208510dba7c62"
+        ],
+        "IMAGE-INFO.txt": [
+          840,
+          "b79297a338da5cbd21a36a35cc1ef48eb490c7bbdf1fd5d02757fe3ddc985674"
+        ],
+        "PACKAGES.txt": [
+          20547,
+          "e48588e7d34fa2364f667e4343da0475de037d6375dc6e4d7e8a077f3f3f4e14"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          188,
+          "43144b61a6a2f875f4efad308e5f585e257c5f697f8de99b1241a6e012523028"
+        ],
+        "START-HERE.txt": [
+          5207,
+          "219cc07db58be802b7595502633f4115117c9b026ae424e43642357314c02589"
+        ],
+        "terminal.png": [
+          106862,
+          "bb734f7f6ed5aa149569e63ab9ad625dcb011b10835d8c6f0e1112684727dc50"
+        ],
+        "verification.txt": [
+          1454,
+          "0907f8034d58979871d0bf6107c956227c2df9807ddc5c99df57eb3dd320c076"
+        ]
+      }
+    },
+    "gnome": {
+      "source": "development-zip-gnome-48839505945-1",
+      "id": 478615766,
+      "job": 150175438719,
+      "tag": "virtualbox-2026.12.14-gnome",
+      "assets": {
+        "4096-MB.txt": [
+          797,
+          "66e3a04827f36f4569a3de514bb00974848c92c4866b34052cc9b23d35133d87"
+        ],
+        "before-login.png": [
+          14216,
+          "4e56c6903f6e3811f010dfb70871b493ea91e8220094bb97bb1ede969b8ddbe7"
+        ],
+        "desktop.png": [
+          494313,
+          "f610c34bbf852d11a8a852484451c9d5825f2da9a5db45e0b79ef9bb29043c01"
+        ],
+        "FreeBSD-15.1-GNOME-amd64.z01": [
+          2146435072,
+          "6ea98c545aa22ade278aa0e7b59649752631995d2dca72415fe385c8dc49116e"
+        ],
+        "FreeBSD-15.1-GNOME-amd64.zip": [
+          1766569161,
+          "82820415902ca55ae103c7f20e7469d45edcfda64b1737d878609ac3ab25617d"
+        ],
+        "IMAGE-INFO.txt": [
+          843,
+          "60dd95089a99146498812710ff48cfc0626fa4380431f911a28178386cf9e03e"
+        ],
+        "PACKAGES.txt": [
+          22813,
+          "b1694d01a2a5573f887f4579ef947e4e7add08cd3e1dead830ee508cac723dcb"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          190,
+          "1aeafd7a55b30c23d92439e105a40b808cace13581f9f7cbd080c24287229f15"
+        ],
+        "START-HERE.txt": [
+          5367,
+          "69e0d2365bd9b41c41c8a40b87b0f3bf51105c50bbeec8d294e943793ef895c9"
+        ],
+        "terminal.png": [
+          700501,
+          "b3bf5ae92518928d202f3745621a0b3b26c430a0ce46d05e560ac1b3ca6a3e96"
+        ],
+        "verification.txt": [
+          1425,
+          "e48f93c799442bfee212ab5c9da57e7dd25b4640b9549ad7fd64b6979ed8010c"
+        ]
+      }
+    },
+    "plasma": {
+      "source": "development-zip-plasma-48843996866-1",
+      "id": 478658653,
+      "job": 150191429487,
+      "tag": "virtualbox-2026.12.14-plasma",
+      "assets": {
+        "4096-MB.txt": [
+          808,
+          "366bd0b4f0587eb82d739aef3b8f4c30883396faada0c2d77a6abbad428bfda5"
+        ],
+        "before-login.png": [
+          20620,
+          "4307cd5bf289fe69075e2f498adaaf26ba06738f6b2779937f27e65731df9277"
+        ],
+        "desktop.png": [
+          396294,
+          "e0b34e4eaac748e2c7583ffb77f0e3c85905add040cfa33ae5d929306a86ce19"
+        ],
+        "FreeBSD-15.1-Plasma-amd64.z01": [
+          2146435072,
+          "f9b47eae05d8edfacbc9bf60651a8ea47bda242fdfc3118886102062bb065e20"
+        ],
+        "FreeBSD-15.1-Plasma-amd64.z02": [
+          2146435072,
+          "b132a12a36dc156cc8f113ba91d209271287bb9ef66d78fdd40a9c4d936457af"
+        ],
+        "FreeBSD-15.1-Plasma-amd64.zip": [
+          2090517117,
+          "57bc89515bbeb0b4a20a9ef5f8462b4a3144164d3fafcc4cad4bd8ce8aceb923"
+        ],
+        "IMAGE-INFO.txt": [
+          850,
+          "fd59b59b44d2da924262c82fa39333e35ce61ea054ba40b4b3c1ae36863d4583"
+        ],
+        "PACKAGES.txt": [
+          27734,
+          "a4d780d80e425e7736fe583418d59ce94b2b6256640f10e068e80e0db088871a"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          288,
+          "da027f5b2c25523fa5d74da7dee617a9bf76f60839a36d637a671dec1b3318f9"
+        ],
+        "START-HERE.txt": [
+          5240,
+          "5137cc4607816e032b904c69a973d6ffa88b13c97a18fcbd49d896df39c840f5"
+        ],
+        "terminal.png": [
+          324260,
+          "3487540ecd82f72c75edcc165cce7c72321c770c9a9a8d9381e0410009728c04"
+        ],
+        "verification.txt": [
+          1435,
+          "7b9881c827d85531f880ac44167bdc6919ea1649cc95f4858525fa54d4648c57"
+        ]
+      }
+    },
+    "cwm": {
+      "source": "development-zip-cwm-48839505945-1",
+      "id": 478615193,
+      "job": 150175438622,
+      "tag": "virtualbox-2026.12.14-cwm",
+      "assets": {
+        "before-login.png": [
+          18196,
+          "4fc4757d475170e7835c44c70ae78d9021f339d6f7a57195ea8a233da61506cb"
+        ],
+        "desktop.png": [
+          59827,
+          "87450e1dbd97b19b6a0089c9c8bb8a8d8bae76651debc6f39db04e22697c5978"
+        ],
+        "FreeBSD-15.1-cwm-amd64.z01": [
+          2146435072,
+          "7c92c43537ac36db546b478931416ea0c9c4a87f2f894ccea295bdddfd1deeba"
+        ],
+        "FreeBSD-15.1-cwm-amd64.zip": [
+          1555834647,
+          "6064f3eb5becbbca207a4f16b6fc94e7639d160e1be1bee8e0a4f10e606bb056"
+        ],
+        "IMAGE-INFO.txt": [
+          837,
+          "458c81596900f366bc12c91c543ca594627499e5422dccf3b72df27168934922"
+        ],
+        "PACKAGES.txt": [
+          20639,
+          "81a1e34fddead0f548c1c2536efb39a8a92240cf1855a99ff8ed3af0fff21512"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          186,
+          "58e89fbece34d20158e54831c50ea879dbf0b46461e5a9b8b3b78d99ca7864b0"
+        ],
+        "START-HERE.txt": [
+          5267,
+          "aebb96ec55166a6dff63fb6f4c1978c4caf3671845f6a31db773bb0c75f16812"
+        ],
+        "terminal.png": [
+          37264,
+          "26c565e4fb581bdbf1ea14d1629c4a47823b0ce8f94607c6aa9a0d42e71968d6"
+        ],
+        "verification.txt": [
+          2079,
+          "4b5cb665b5867240940c3b0a76f8a6500ef144386aa6cd1bf2c92de536633417"
+        ]
+      }
+    },
+    "ghostbsd": {
+      "source": "development-zip-ghostbsd-48839505945-1",
+      "id": 478610061,
+      "job": 150175438627,
+      "tag": "virtualbox-2026.12.14-ghostbsd",
+      "assets": {
+        "desktop.png": [
+          727400,
+          "1e1cd06c5c1715be04ac24eb40e0bca786bd0ae84277cef0b0a8d2c1f50bf0da"
+        ],
+        "GhostBSD-26.3.R15.1p6-MATE-amd64.z01": [
+          2146435072,
+          "d0873d0be353561769a6798ef0b9cbef1b462318dcce0ef927e753bc8d6f81ef"
+        ],
+        "GhostBSD-26.3.R15.1p6-MATE-amd64.zip": [
+          662249078,
+          "6d224cba481c5669d5c6538542c1b1ff7aa279508110c86f05989219fc6d4d91"
+        ],
+        "IMAGE-INFO.txt": [
+          860,
+          "02d5644ca81459ce6c693de3ec764c26d49c1df5641cf20ca900608bd541696a"
+        ],
+        "PACKAGES.txt": [
+          17172,
+          "30302d208b215aefb62cccb9b3f51933643af2d625057833eb01c8e5104df14d"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          206,
+          "54a66e84699ce2bf9fb202c86d4dd9de32da05829217bab82211f636dbbdbaa8"
+        ],
+        "START-HERE.txt": [
+          5308,
+          "94d1ba40d71f32d66053ffdb0834a2b01df03295a8e58973f0523f9820939b42"
+        ],
+        "terminal.png": [
+          573918,
+          "51917ce6618e7f4317252ca46e4f44241877bea19085f41724e9ec95f6d8f2c2"
+        ],
+        "verification.txt": [
+          3357,
+          "2a079be56c91d14a85ecd92f9ccacfd1d9b2f64b8b10cef2f76c2880ebf6ba3b"
+        ]
+      }
+    },
+    "nomadbsd": {
+      "source": "development-zip-nomadbsd-48840488263-1",
+      "id": 478628200,
+      "job": 150179024327,
+      "tag": "virtualbox-2026.12.14-nomadbsd",
+      "assets": {
+        "desktop.png": [
+          21457,
+          "999a91578d39a051d69f493353029a5be9e85fd353ffa4e8aa85303db23237e0"
+        ],
+        "IMAGE-INFO.txt": [
+          862,
+          "41f4e9bc49e9ca01a81da03252f6513e8b577e38413a92f15e39113bfcbc8362"
+        ],
+        "NomadBSD-141R-20240711-Xfce-amd64.z01": [
+          2146435072,
+          "268d105b71b4133a5e181095570e105d8b9d8856fea9fa1efdd40d3f343926ca"
+        ],
+        "NomadBSD-141R-20240711-Xfce-amd64.zip": [
+          1125122439,
+          "3fe15c198109ba54ab9664a28b7e1e83b92bb7edf4af3f375deb7413e108587c"
+        ],
+        "PACKAGES.txt": [
+          21310,
+          "6662bd8fbf434c0bcd825d66045b572bb39e3563739a6633c456f83bde30b43c"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          208,
+          "7a4b9418474370b9cda3ae2fe6663a00da7ca19946cdc22263d54e99ce6b0568"
+        ],
+        "START-HERE.txt": [
+          5317,
+          "86d70f676e574d362225b809932a914bd637986248c568b571671a5417e3fde2"
+        ],
+        "terminal.png": [
+          172031,
+          "48feca712656a73bf7d01606a1e81880cea049c45c06158a9c8ce68e8d0e1e68"
+        ],
+        "verification.txt": [
+          3653,
+          "eead1faa3713806782f5ca075c270a9200876b16a570fac9ba24db8d09c39e12"
+        ]
+      }
+    },
+    "hellosystem": {
+      "source": "development-zip-hellosystem-48839505945-1",
+      "id": 478607429,
+      "job": 150175438626,
+      "tag": "virtualbox-2026.12.14-hellosystem",
+      "assets": {
+        "desktop.png": [
+          167658,
+          "42c032a015532db93f83097c7bf73a1ce4328c6315eef46d1ddd441dd75797ce"
+        ],
+        "helloSystem-0.8.1-0H324-amd64.zip": [
+          1245597644,
+          "af0078aed402ce97c254c901ff5671dd253eafa6694762a53dcf31c23a4111d8"
+        ],
+        "IMAGE-INFO.txt": [
+          860,
+          "8bb13729cfa4ac7265d3852acc35dacb7e016a021499bccc70ff26c129722a38"
+        ],
+        "PACKAGES.txt": [
+          14861,
+          "68a39225a1cee917b3ac451e9a08266d214116ad2653667abc03f8db53f6482f"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          100,
+          "5f271736beca0e9276926ed96a4af1e605071ef56eecba0ae1a664bd7c2c6d05"
+        ],
+        "START-HERE.txt": [
+          5338,
+          "e87a5bd1b65f05e8737344e1f80aff0510bb3bb01fa40d547188abea90c55b81"
+        ],
+        "terminal.png": [
+          28828,
+          "74d20ec0c3f00430c5d16ca20b3d792d2112898eb5bf5d60bbb09cfac8d3e7a2"
+        ],
+        "verification.txt": [
+          4001,
+          "aa77151cc545ad8965bab6606bcd33c6db366908d34e2d151494e4abe39a4f08"
+        ]
+      }
+    }
+  }
+}
