@@ -128,3 +128,13 @@ Verify the earlier helloSystem disk separately in the compressed archive from ru
 The preparation commit is on GitHub. All relative links, nested contents links, workflow definitions, guide checksums, and simulated publication and retry checks passed locally. The next step is the publication run for December 14. Locate it by the commit that records the publication date in `collection/verified-releases.json`.
 
 [Publication run 49207212071](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49207212071) uses revision `13a568ed8937253a9925eca9f0fcb15d59f0c3b2`. Inspect each job for its final result before updating the download links.
+
+GitHub created the following drafts after the disk checks passed. The jobs read the release list before the new drafts appeared, so they stopped before uploading files. I checked the empty drafts and their tags against the approved revision. Retry only the failed jobs in run 49207212071. They can now use these drafts to upload the original files and check each public download.
+
+- cwm (481080570)
+- ghostbsd (481079146)
+- gnome (481079942)
+- hellosystem (481079413)
+- nomadbsd (481080052)
+- plasma (481080557)
+- xfce (481079273)
