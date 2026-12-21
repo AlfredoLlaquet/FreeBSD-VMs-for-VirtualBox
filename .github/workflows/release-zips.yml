@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       check_run:
-        description: Run number of the successful VirtualBox checks
+        description: ID from the URL of the successful VirtualBox test run
         type: string
         required: true
 permissions:
@@ -34,9 +34,9 @@ jobs:
           import json, os
           from pathlib import Path
           editions = json.loads(Path("collection/editions.json").read_text())
-          requested, proof = os.environ["REQUEST"], os.environ["CHECK_RUN"]
-          selected = list(editions) if requested == "all" else requested.split(",")
-          if not set(selected) <= editions.keys() or not proof.isdecimal() or len(set(selected)) != len(selected):
+          requested, proof = os.environ["REQUEST"].strip(), os.environ["CHECK_RUN"].strip()
+          selected = list(editions) if requested == "all" else [item.strip() for item in requested.split(",")]
+          if not set(selected) <= editions.keys() or not (proof.isascii() and proof.isdecimal() and int(proof) > 0) or len(set(selected)) != len(selected):
               raise SystemExit("Supply valid edition names and a numeric test run.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print("editions=" + json.dumps(selected), file=out)

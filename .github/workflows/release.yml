@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       edition:
-        description: Build trial disks or publish the two reviewed Xfce downloads
+        description: Build trial disks or publish and check the reviewed Xfce downloads
         type: choice
-        options: [both-new-xfce, freebsd-15.2-xfce, freebsd-14.5-xfce, xfce, cwm, gnome, plasma, publish-verified]
+        options: [both-new-xfce, freebsd-15.2-xfce, freebsd-14.5-xfce, xfce, cwm, gnome, plasma, publish-verified, check-downloads]
         default: both-new-xfce
       source_run:
         description: Preparation run ID (defaults to the newest matching checkpoint on this branch)
@@ -17,7 +17,7 @@ permissions:
 jobs:
   release:
     name: Make the ${{ matrix.edition }} download
-    if: github.ref == 'refs/heads/development' && inputs.edition != 'publish-verified'
+    if: github.ref == 'refs/heads/development' && inputs.edition != 'publish-verified' && inputs.edition != 'check-downloads'
     runs-on: ubuntu-24.04
     timeout-minutes: 310
     strategy:
@@ -111,3 +111,26 @@ jobs:
     permissions:
       contents: write
       actions: read
+
+  check:
+    name: Verify the public download table and screenshots
+    needs: publish
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/development' &&
+      (needs.publish.result == 'success' || inputs.edition == 'check-downloads')
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify the approved releases and regenerate the download table
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 collection/update_readme.py "$GITHUB_REPOSITORY"
+      - name: Check that the release links work for visitors
+        run: python3 collection/check_links.py
+      - name: Confirm the guide already contains the verified links and sizes
+        run: git diff --exit-code -- README.md
