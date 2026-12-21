@@ -26,5 +26,13 @@
   "hellosystem": {
     "name": "helloSystem-0.8.1-0H324-amd64",
     "sha256": "971fe258982fefa02f0dcbf47e1c8fddef1c686e980d697784bb469c6c4eaf9c"
+  },
+  "freebsd-15.2-xfce": {
+    "name": "FreeBSD-15.2-Xfce-amd64",
+    "sha256": "15d0d2ece62feffd834d14a9ee316c3a01396ec5fcf620b1cc06238c945cad5c"
+  },
+  "freebsd-14.5-xfce": {
+    "name": "FreeBSD-14.5-Xfce-amd64",
+    "sha256": "6b36c933de355e63f79d784b5013451552cc2e965c126615f9577f775a60807b"
   }
 }

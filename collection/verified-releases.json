@@ -332,6 +332,102 @@
           "aa77151cc545ad8965bab6606bcd33c6db366908d34e2d151494e4abe39a4f08"
         ]
       }
+    },
+    "freebsd-15.2-xfce": {
+      "source": "development-zip-freebsd-15.2-xfce-50876069934-1",
+      "id": 491717499,
+      "job": 157035192468,
+      "tag": "virtualbox-2026.12.21-freebsd-15.2-xfce",
+      "assets": {
+        "before-login.png": [
+          21355,
+          "b3f4dff117784bc6283784476a6240ae56426a8c3fa9d49529c72e38ad390f17"
+        ],
+        "desktop.png": [
+          124338,
+          "6bb6e8f18c5a4bee31f27cc73d535a45989c89aa6cb8e8cc6f101cc07527d848"
+        ],
+        "FreeBSD-15.2-Xfce-amd64.z01": [
+          2146435072,
+          "f6eb50980cddcc8010b8a166db6bad4ebfd258cecc6b5f9779dbefc917f525c3"
+        ],
+        "FreeBSD-15.2-Xfce-amd64.zip": [
+          1329816320,
+          "5558b01651b200ec409a9f09515594cb9daebd9e560549f81c828d6faf043abf"
+        ],
+        "IMAGE-INFO.txt": [
+          787,
+          "6fc26e0981427890574727113c6bd944f74564d52d1a3b7ca34ad63cd7e7fbea"
+        ],
+        "PACKAGES.txt": [
+          20434,
+          "6ae0e88abd3f1bc4d776093a3de7197f51e5b50497cd97e3200f0f047954b7bd"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          188,
+          "f7216cc73bd55605b4349f0db16440c542a3300b1b14e942c0df186ef94e75cb"
+        ],
+        "START-HERE.txt": [
+          5287,
+          "3e6018740a35bcbfdc20f0cbc57c580fd66dfebf59728bd8be5b2ba9bc685a53"
+        ],
+        "terminal.png": [
+          107028,
+          "8b7db1a3a98bef3936bc4b02b66c85d75084de25b36c1a069a90f684cac5679d"
+        ],
+        "verification.txt": [
+          1506,
+          "5330ddc684569d38d93c734fc8cfe940035ecb7a2853a5b26805b88dd5b8de78"
+        ]
+      }
+    },
+    "freebsd-14.5-xfce": {
+      "source": "development-zip-freebsd-14.5-xfce-50877468101-1",
+      "id": 491726974,
+      "job": 157040042194,
+      "tag": "virtualbox-2026.12.21-freebsd-14.5-xfce",
+      "assets": {
+        "before-login.png": [
+          21266,
+          "4c96d3adadd708f0ff10f7d3a2c02a7a527909853d30d2f7b19aec423a2ec86b"
+        ],
+        "desktop.png": [
+          124183,
+          "63ac7915103fd401fc1375501451218c88eb0eb3c182243b2d3448cd37613b1a"
+        ],
+        "FreeBSD-14.5-Xfce-amd64.z01": [
+          2146435072,
+          "2f05bdc892d2a9bb3ae7595bb75baf9a2b35c64b509f9e04bd7e9353402cfc80"
+        ],
+        "FreeBSD-14.5-Xfce-amd64.zip": [
+          2057039939,
+          "0b9dd6c62a5017bd050ad8c306422e75f57aa09ec9dd3fbd0769c9e387aa63d4"
+        ],
+        "IMAGE-INFO.txt": [
+          788,
+          "f12630bc3e3a0389b00eb80bac6d8ff2dfcf59a4362658a46abd046736c938f0"
+        ],
+        "PACKAGES.txt": [
+          7957,
+          "01a3eba739ff78d05d8a00856615523b23415eb0102eeb762b65b7c56066e961"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          188,
+          "279988e1f7825a7d4cfc6585dc9513c7546663fd494ba35f965e9a699b15d87d"
+        ],
+        "START-HERE.txt": [
+          5287,
+          "042f39eda36ce771a60d937058bf4ab5c6e52589d2695bb01e72be751a104931"
+        ],
+        "terminal.png": [
+          106804,
+          "9950e56c8ef511a13abd4eec4101841547a78aaa34b4ab45e3895d2335eb770a"
+        ],
+        "verification.txt": [
+          1606,
+          "33d5a98010cee9e52b0a30f5dcad226bfdfa2916c26b37672f7c4ab774355237"
+        ]
+      }
     }
   },
   "publication_date": "2026-12-14"

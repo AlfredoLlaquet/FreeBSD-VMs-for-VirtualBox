@@ -9,7 +9,12 @@
     "efi": false,
     "graphics": "VMSVGA",
     "video": 128,
-    "os": "FreeBSD"
+    "os": "FreeBSD",
+    "original": "development-zip-freebsd-15.2-xfce-50876069934-1",
+    "parts": {
+      "FreeBSD-15.2-Xfce-amd64.z01": "f6eb50980cddcc8010b8a166db6bad4ebfd258cecc6b5f9779dbefc917f525c3",
+      "FreeBSD-15.2-Xfce-amd64.zip": "5558b01651b200ec409a9f09515594cb9daebd9e560549f81c828d6faf043abf"
+    }
   },
   "xfce": {
     "name": "FreeBSD 15.1 with Xfce",
@@ -38,7 +43,12 @@
     "efi": false,
     "graphics": "VMSVGA",
     "video": 128,
-    "os": "FreeBSD"
+    "os": "FreeBSD",
+    "original": "development-zip-freebsd-14.5-xfce-50877468101-1",
+    "parts": {
+      "FreeBSD-14.5-Xfce-amd64.z01": "2f05bdc892d2a9bb3ae7595bb75baf9a2b35c64b509f9e04bd7e9353402cfc80",
+      "FreeBSD-14.5-Xfce-amd64.zip": "0b9dd6c62a5017bd050ad8c306422e75f57aa09ec9dd3fbd0769c9e387aa63d4"
+    }
   },
   "gnome": {
     "name": "FreeBSD 15.1 with GNOME",
