@@ -1,7 +1,5 @@
 name: Package verified desktop downloads as ZIP
 on:
-  push:
-    branches: [development]
   workflow_dispatch:
     inputs:
       editions:
@@ -17,7 +15,7 @@ permissions:
   actions: read
 jobs:
   select:
-    if: github.ref == 'refs/heads/development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[package ZIP '))
+    if: github.ref == 'refs/heads/development'
     runs-on: ubuntu-24.04
     outputs:
       editions: ${{ steps.list.outputs.editions }}
@@ -31,15 +29,12 @@ jobs:
         env:
           REQUEST: ${{ inputs.editions }}
           CHECK_RUN: ${{ inputs.check_run }}
-          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           python3 - <<'PY'
-          import json, os, re
+          import json, os
           from pathlib import Path
           editions = json.loads(Path("collection/editions.json").read_text())
           requested, proof = os.environ["REQUEST"], os.environ["CHECK_RUN"]
-          if not requested:
-              requested, proof = re.search(r"\[package ZIP ([a-z,]+) ([0-9]+)\]", os.environ["MESSAGE"]).groups()
           selected = list(editions) if requested == "all" else requested.split(",")
           if not set(selected) <= editions.keys() or not proof.isdecimal() or len(set(selected)) != len(selected):
               raise SystemExit("Supply valid edition names and a numeric test run.")
@@ -73,7 +68,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECK_RUN" |
             jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name == $repo and
               .head_branch == "development" and .path == ".github/workflows/repackage.yml" and
-              (.event == "push" or .event == "workflow_dispatch")'
+              .event == "workflow_dispatch"'
           for attempt in $(seq 1 90); do
             result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECK_RUN/jobs?per_page=100" |
               jq -r --arg name "Test $EDITION in VirtualBox" '[.jobs[] | select(.name == $name)][0] | .conclusion // .status // "queued"')

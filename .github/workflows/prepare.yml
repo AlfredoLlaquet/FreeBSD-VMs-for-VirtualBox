@@ -4,20 +4,21 @@ on:
     inputs:
       edition:
         type: choice
-        options: [all, cwm, gnome, plasma, xfce]
-        default: all
-        description: Edition to prepare
+        options: [both-new-xfce, freebsd-15.2-xfce, freebsd-14.5-xfce, xfce, cwm, gnome, plasma]
+        default: both-new-xfce
+        description: Choose both new Xfce disks, one new disk, or a single FreeBSD 15.1 edition
 permissions:
   contents: read
 jobs:
   prepare:
     name: Prepare ${{ matrix.edition }}
+    if: github.ref == 'refs/heads/development'
     runs-on: ubuntu-24.04
     timeout-minutes: 280
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON((inputs.edition == '' || inputs.edition == 'all') && '["cwm","gnome","plasma","xfce"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON((inputs.edition == 'both-new-xfce') && '["freebsd-15.2-xfce","freebsd-14.5-xfce"]' || format('["{0}"]', inputs.edition)) }}
     env:
       DESKTOP_PASSWORD: OpenSesame
       ROOT_PASSWORD: CheckOut_TheCrumbs.org

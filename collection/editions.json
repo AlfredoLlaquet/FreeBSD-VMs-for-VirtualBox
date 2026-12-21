@@ -1,6 +1,21 @@
 {
+  "freebsd-15.2-xfce": {
+    "name": "FreeBSD 15.2 with Xfce",
+    "label": "FreeBSD 15.2 Xfce",
+    "version": "15.2",
+    "desktop": "xfce",
+    "memory": 3072,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD"
+  },
   "xfce": {
     "name": "FreeBSD 15.1 with Xfce",
+    "label": "FreeBSD 15.1 Xfce",
+    "version": "15.1",
+    "desktop": "xfce",
     "memory": 3072,
     "processors": 2,
     "efi": false,
@@ -13,8 +28,23 @@
       "FreeBSD-15.1-Xfce-amd64.7z.002": "738f8f1cd168d22c8c2da4e18a5330d08c0bc95830ab9e68bae626636e7937e0"
     }
   },
+  "freebsd-14.5-xfce": {
+    "name": "FreeBSD 14.5 with Xfce",
+    "label": "FreeBSD 14.5 Xfce",
+    "version": "14.5",
+    "desktop": "xfce",
+    "memory": 3072,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD"
+  },
   "gnome": {
     "name": "FreeBSD 15.1 with GNOME",
+    "label": "FreeBSD 15.1 GNOME",
+    "version": "15.1",
+    "desktop": "gnome",
     "memory": 6144,
     "processors": 2,
     "efi": false,
@@ -29,6 +59,9 @@
   },
   "plasma": {
     "name": "FreeBSD 15.1 with KDE Plasma",
+    "label": "FreeBSD 15.1 KDE Plasma",
+    "version": "15.1",
+    "desktop": "plasma",
     "memory": 6144,
     "processors": 1,
     "efi": false,
@@ -44,6 +77,9 @@
   },
   "cwm": {
     "name": "FreeBSD 15.1 with cwm",
+    "label": "FreeBSD 15.1 cwm",
+    "version": "15.1",
+    "desktop": "cwm",
     "memory": 3072,
     "processors": 2,
     "efi": false,
@@ -58,6 +94,7 @@
   },
   "ghostbsd": {
     "name": "GhostBSD 26.3.R15.1p6 with MATE",
+    "label": "GhostBSD 26.3",
     "memory": 8192,
     "processors": 2,
     "efi": false,
@@ -72,6 +109,7 @@
   },
   "nomadbsd": {
     "name": "NomadBSD 141R-20240711 with Xfce",
+    "label": "NomadBSD 141R-20240711",
     "memory": 4096,
     "processors": 1,
     "efi": false,
@@ -86,6 +124,7 @@
   },
   "hellosystem": {
     "name": "helloSystem 0.8.1 (build 0H324)",
+    "label": "helloSystem 0.8.1",
     "memory": 4096,
     "processors": 2,
     "efi": false,

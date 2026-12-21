@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       edition:
-        description: Edition to release
+        description: Build trial disks or publish the two reviewed Xfce downloads
         type: choice
-        options: [all, cwm, gnome, plasma, xfce]
-        default: all
+        options: [both-new-xfce, freebsd-15.2-xfce, freebsd-14.5-xfce, xfce, cwm, gnome, plasma, publish-verified]
+        default: both-new-xfce
       source_run:
         description: Preparation run ID (defaults to the newest matching checkpoint on this branch)
         type: string
@@ -16,16 +16,15 @@ permissions:
   contents: write
 jobs:
   release:
-    name: Release ${{ matrix.edition }}
+    name: Make the ${{ matrix.edition }} download
+    if: github.ref == 'refs/heads/development' && inputs.edition != 'publish-verified'
     runs-on: ubuntu-24.04
     timeout-minutes: 310
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON((inputs.edition == '' || inputs.edition == 'all') && '["cwm","gnome","plasma","xfce"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON((inputs.edition == 'both-new-xfce') && '["freebsd-15.2-xfce","freebsd-14.5-xfce"]' || format('["{0}"]', inputs.edition)) }}
     env:
-      SYSTEM: FreeBSD
-      VERSION: '15.1'
       EDITION: ${{ matrix.edition }}
       SOURCE_RUN: ${{ inputs.source_run }}
       COLLECTION_HOST_READY: '1'
@@ -35,22 +34,23 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: bash editions/host.sh
+      - name: Reserve the trial tag for this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="development-zip-$EDITION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          bash collection/reserve-tag.sh "$tag"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Prepare the disposable release machine
+        run: bash editions/host.sh
       - name: Read the verified package checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash editions/get-checkpoint.sh
       - name: Configure the guest, power it off cleanly, and compare the exported VDI
         run: |
-          case "$EDITION" in
-            xfce) label=Xfce ;;
-            cwm) label=cwm ;;
-            gnome) label=GNOME ;;
-            plasma) label=Plasma ;;
-          esac
           mkdir -p "$RUNNER_TEMP/bundle" "$RUNNER_TEMP/evidence"
-          disk="$RUNNER_TEMP/bundle/$SYSTEM-$VERSION-$label-amd64.vdi"
-          echo "LABEL=$label" >> "$GITHUB_ENV"
+          disk="$RUNNER_TEMP/bundle/$(python3 editions/freebsd.py "$EDITION").vdi"
           echo "DISK=$disk" >> "$GITHUB_ENV"
           /usr/bin/python3 -u editions/export.py "$EDITION" "$RUNNER_TEMP/checkpoint/packages.qcow2" "$disk"
           rm -- "$RUNNER_TEMP/checkpoint/packages.qcow2"
@@ -72,12 +72,19 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP/bundle" && sha256sum -c SHA256SUMS)
           bash collection/package.sh "$EDITION" "$DISK" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/release"
-      - name: Check the uploaded files before publishing
+      - name: Check the uploads and publish the trial download
         env:
           GH_TOKEN: ${{ github.token }}
+          CHECK_RUN: ${{ github.run_id }}
+        run: bash collection/publish.sh "$EDITION" "$RUNNER_TEMP/release" "$TAG"
+      - name: Download the public ZIP without signing in and compare the extracted disk
+        run: python3 collection/audit.py "$GITHUB_REPOSITORY" "$TAG" "$RUNNER_TEMP/release/IMAGE-INFO.txt"
+      - name: Record disk details for the publication review
         run: |
-          tag="freebsd-$VERSION-$EDITION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          bash collection/publish.sh "$EDITION" "$RUNNER_TEMP/release" "$tag"
+          cat "$RUNNER_TEMP/release/IMAGE-INFO.txt" "$RUNNER_TEMP/release/verification.txt"
+          grep '^xfce4-session-' "$RUNNER_TEMP/release/PACKAGES.txt" || true
+          stat -c '%s %n' "$DISK"
+          sha256sum "$DISK"
       - name: Show the last FreeBSD boot messages on failure
         if: failure()
         run: |
@@ -97,3 +104,10 @@ jobs:
             ${{ runner.temp }}/bundle/provision-log/*.log
           retention-days: 3
           if-no-files-found: ignore
+
+  publish:
+    if: github.ref == 'refs/heads/development' && inputs.edition == 'publish-verified'
+    uses: ./.github/workflows/publish-verified.yml
+    permissions:
+      contents: write
+      actions: read

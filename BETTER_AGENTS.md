@@ -2,6 +2,12 @@ In this file, the agents must maintain the change history, record the decisions 
 
 # Maintaining the VirtualBox desktop collection
 
+## December 21, 2026 — Current work
+
+Alfredo approved the repository rename, FreeBSD 14.5 and 15.2 with Xfce, immutable publication after testing, and promotion to the default branch. The repository has its new name. The original seven downloads and their tags must remain intact. The working branch selects each new cloud disk and checks its SHA-256 independently. Local checks covered the two disk names, all six FreeBSD settings, shell syntax and workflow structure. No new disk has been tested or published yet.
+
+Next run **Prepare desktop packages** for both Xfce versions. Record the run here. Finish the guest checks, packaging, publication review and guide, following the release procedure below. A successful installation alone is insufficient to publish a disk.
+
 ## Working rules for every change
 
 - Alfredo Llaquet-Alsina directs the project. ChatGPT implements the changes he authorizes. Treat upstream repositories as read-only. Never send a change, issue, pull request or message to an upstream project. Check the owner, repository, branch and current commit before writing.
@@ -18,14 +24,14 @@ The coordinator must first collect every participant’s current changes, commit
 ## Directives and decisions
 
 - Update this record with each repository change. Keep the opening paragraph and the instruction in `AGENTS.md` verbatim.
-- Work on the requested branch. The four existing desktop editions start with the official FreeBSD cloud disk. Build GhostBSD, NomadBSD, and helloSystem from the named projects’ own media so they retain their desktop, configuration, and release identity.
+- Work on the requested branch. Each of the six FreeBSD editions starts from the official cloud disk for its particular release. Build GhostBSD, NomadBSD, and helloSystem from the named projects’ own media so they retain their desktop, configuration, and release identity.
 - The README serves readers in two stages. Above the Nerd Section, explain download, setup, everyday operation, and troubleshooting. In the Nerd Section, explain how the actual disk was built and what the tests establish. Link verified results for the specific edition.
 - Treat the upstream projects as read-only. Read their documentation and download their published software. Keep all changes and discussions in Alfredo’s repositories.
 - Use the same section order, download columns and wording for common tasks as the OpenBSD and Other BSD collections. Give settings in VirtualBox’s own units. List Base Memory in MB and the processor count together. Explain each click in order, and distinguish automatic sign-in from a password prompt.
 - Read the hardware settings in `collection/editions.json` for both the test and the printed guide. Correct either side of any discrepancy before publishing. Keep the disk, `START-HERE.txt`, `SHA256SUMS`, `IMAGE-INFO.txt`, `LICENSE`, and `THIRD-PARTY-NOTICES.txt` together in every ZIP download. When a ZIP needs several parts, keep the numbered files and the final `.zip` together. Extract the `.zip` file. Publish no separate VDI or trial link.
 - When the instructions change, start from each existing disk and compare its SHA-256 before and after packaging. Run VirtualBox only on independent copies. A change to an approved disk needs a separate decision.
 - Test and publish trial downloads as prereleases tied to the tested commit. Leave existing release files in place during review. At promotion, remove obsolete standalone VDI downloads and check that all new links point to verified archives. Update the working branch before fast-forwarding `main`, and promote only at Alfredo’s request.
-- A documentation edit must never start a fresh guest installation. Run the package preparation and desktop release workflows manually. On the working branch, an explicit `[build disks]` or `[verify disks]` in a commit affecting the corresponding distribution scripts also requests that job.
+- A documentation edit must never start a fresh guest installation. Run the package preparation and desktop release workflows manually. All seven workflows are manual. GitHub hosts the complete release process, including installation and testing of the release disks. For work outside a release that needs a desktop, use the appropriate QEMU desktop from agenttools.
 
 ## Repository map
 
@@ -35,13 +41,13 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | --- | --- |
 | `AGENTS.md`, `BETTER_AGENTS.md` | Maintenance instruction and its history, decisions, and file map. |
 | `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, `.gitignore` | Reader and maintainer guide, project license, bundled-software notices, and local build exclusions. |
-| `.github/workflows/prepare.yml`, `.github/workflows/release.yml` | Install the four FreeBSD desktops’ packages and verify, archive, and publish their configured disks. |
+| `.github/workflows/prepare.yml`, `.github/workflows/release.yml` | Install the selected FreeBSD desktop packages and verify, archive, and publish their configured disks. |
 | `.github/workflows/distributions.yml`, `editions/distributions/media.py` | Fetch and inspect upstream distribution media on the working branch. Verify pinned downloads before using them. |
 | `editions/distributions/build.py`, `ghostbsd.sh`, `nomadbsd.sh` (same directory) | Run guest installation and export a standalone VDI. The two shell scripts install the upstream GhostBSD ZFS snapshot and complete the native NomadBSD first-run setup, respectively. |
 | `editions/distributions/hellosystem.sh` | Use helloSystem’s live boot hook and native ZFS installer, then set up the local trial account and US English preferences. |
 | `.github/workflows/test-distributions.yml`, `editions/distributions/get-disk.sh`, `editions/distributions/verify.py` | Coordinate distribution testing and publication, fetch a checked installation from the same branch, and exercise each graphical terminal across two boots. |
 | `.github/workflows/repackage.yml`, `.github/workflows/release-zips.yml`, `collection/refresh.py` | Test selected disks. Recover the recorded test results before creating trial ZIP releases. Both jobs use the Python script to fetch and verify the original disks without installing any software in the guest. |
-| `collection/editions.json`, `collection/guide.py` | Record hardware settings, source releases and archive checksums for all seven editions. Generate each disk’s printable instructions. |
+| `collection/editions.json`, `collection/guide.py` | Record hardware settings, source releases and archive checksums for all nine editions. Generate each disk’s printable instructions. |
 | `collection/verify.sh`, `collection/package.sh`, `collection/publish.sh` | Test a separate copy in VirtualBox, assemble and check the six files in the download, and verify uploaded files before making the release available. |
 | `collection/audit.py` | Download the public ZIP and its checksum list, verify all six entries, and compare the extracted VDI with the disk that passed its VirtualBox test. |
 | `collection/reserve-tag.sh` | Reserve each trial release tag before packaging. If the branch advances, verify that only documentation changed. |
@@ -51,10 +57,11 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `collection/original-disks.json`, `collection/update_readme.py` | Preserve each original VDI’s filename and SHA-256 checksum. Update the README’s sizes and download links only after matching them to a successful public download check for that disk. |
 | `collection/MakeSplitZip.java` | Write standard split ZIP64 archives directly with Apache Commons Compress, including disks whose compressed data exceeds 4 GiB. |
 | `docs/screenshots/ghostbsd.png`, `docs/screenshots/nomadbsd.png`, `docs/screenshots/hellosystem.png` | Original GhostBSD MATE, NomadBSD Xfce, and helloSystem test screenshots. The README now links to the screenshot for each release. |
+| `editions/freebsd.py` | Select the official disk, checksum, machine name and output filename for a specific FreeBSD release and desktop. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
 | `editions/emulator.py`, `editions/vbox.py`, `editions/remote.py` | Start QEMU, start a VirtualBox test copy, and provide guest SSH, keyboard, and monitor operations. |
-| `editions/check.py`, `editions/focus.c` | Exercise the four installed FreeBSD desktops and focus a guest X11 window for keyboard tests. |
+| `editions/check.py`, `editions/focus.c` | Exercise the six installed FreeBSD editions and focus a guest X11 window for keyboard tests. |
 | `guest/packages.sh`, `guest/provision.sh`, `guest/gdm.sh`, `guest/greeter.sh`, `guest/plasma-session.sh` | Install packages, configure the guest, set up GDM, configure xdm, and launch Plasma X11. |
 | `guest/cwm/KEYS.txt`, `guest/cwm/install.sh` | Keyboard reference and installer for the custom cwm desktop. |
 | `guest/cwm/bin/mvm-cwm-session`, `mvm-keys`, `mvm-launch`, `mvm-screenshot` (same directory) | Start the session, show the key guide, launch an application, and capture a screenshot. |
@@ -99,12 +106,12 @@ All seven editions passed startup, graphical use, reboot and shutdown in Virtual
 
 | Task | Run |
 | --- | --- |
-| Original two-boot checks (all passed) | [48837072648](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48837072648) |
-| Guest shutdown tests | [48838134043](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48838134043) |
-| Targeted shutdown retry | [48839821684](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839821684) |
-| ZIP creation and anonymous download audit | [48839505945](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839505945) |
-| ZIP audit for the targeted retry | [48840488263](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48840488263) |
-| Plasma ZIP64 publication and public download | [48843996866](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48843996866) |
+| Original two-boot checks (all passed) | [48837072648](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/48837072648) |
+| Guest shutdown tests | [48838134043](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/48838134043) |
+| Targeted shutdown retry | [48839821684](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/48839821684) |
+| ZIP creation and anonymous download audit | [48839505945](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/48839505945) |
+| ZIP audit for the targeted retry | [48840488263](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/48840488263) |
+| Plasma ZIP64 publication and public download | [48843996866](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/48843996866) |
 
 ## December 14, 2026 — Publishing the approved ZIP files
 
@@ -116,27 +123,29 @@ Alfredo authorized immutable releases of the exact ZIPs checked on December 11. 
 | --- | --- |
 | `collection/verified-releases.json` | Name the approved source release, the successful download check, the new tag, and the size in bytes and SHA-256 of every file. |
 | `collection/promote.py` | Verify each source and the disk inside the ZIP, copy the files unchanged, compare the draft against the recorded checksums and verify the published download. |
-| `.github/workflows/publish-verified.yml` | Reserve the approved tags, then publish and check each edition separately. Only an explicit publication commit can start these jobs. |
+| `.github/workflows/publish-verified.yml` | Reserve the approved tags, then publish and check each edition separately. Only a manual publication request starts these jobs. |
 
 ### Publication and verification
 
-[Run 49207212071](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49207212071) reserved the release tags at `13a568ed8937253a9925eca9f0fcb15d59f0c3b2`. The first attempt verified the original disks and created the drafts. GitHub did not list the new drafts immediately. Retrying the affected jobs in the same run reused those drafts. The release script now waits for GitHub to list a new draft and report all upload checksums before it continues.
+[Run 49207212071](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/49207212071) reserved the release tags at `13a568ed8937253a9925eca9f0fcb15d59f0c3b2`. The first attempt verified the original disks and created the drafts. GitHub did not list the new drafts immediately. Retrying the affected jobs in the same run reused those drafts. The release script now waits for GitHub to list a new draft and report all upload checksums before it continues.
 
 All seven releases are immutable. The 69 uploaded files matched the original names, sizes and SHA-256 checksums. Downloading the 14 ZIP files and numbered parts without signing in reproduced all seven original disk checksums. We left the operating systems and archives unchanged. The [verification record](docs/verification.md) and [setup guide](README.md) link to the published copies. `collection/update_readme.py` recognizes the approved release for each disk so refreshing the table keeps those links.
 
-### Future editions
+### Releasing the two additional Xfce editions
 
-Prepare and check new trial ZIPs separately. For a promotion, review each edition in `collection/verified-releases.json`. Use a fresh tag for each new release. Record the trial release tag and identifier, the successful download job number and every file’s size and SHA-256 checksum. Preserve the order of the editions. The script marks the first edition as the latest release on GitHub. Commit the reviewed list and the recovery instructions before requesting publication.
+All release work runs on GitHub through **Actions** on the working branch. Use **Prepare desktop packages** and choose `both-new-xfce` for the pair or select one by its full name. Wait for the powered-off images to pass comparison. Within two days, start **Verify and publish desktop editions** with the same selection and the preparation run number. Each job tests its own copy in VirtualBox, creates a trial download, and checks that the public ZIP contains the disk that passed. If a single installation fails, retry that edition alone and keep the other result.
 
-On the designated working branch, a commit that changes the release list, publication script or publication workflow can start the jobs. Begin the commit message with `Publish the verified VirtualBox ZIP files` only after Alfredo authorizes publication. Record the run number here. If a job fails, inspect the tag, draft and uploaded checksums before retrying only that job. Never move a published tag. Update the public guide and verification record after the downloads pass. Check every download link before advancing `main`.
+Only after both downloads pass, add their trial tags, job numbers, file sizes and checksums to `collection/verified-releases.json`. Record the original disks and archive parts in the other two collection lists. Choose fresh public tags. After review and authorization, select `publish-verified` in **Verify and publish desktop editions**. This runs **Publish the verified VirtualBox ZIP files**. It must leave the December 14 tags and downloads unchanged. Check the draft, tag and checksums before retrying an interrupted publication. Mark FreeBSD 15.2 with Xfce as the latest release. Verify the public downloads, update the README links and check them before promotion.
+
+For an approved change to printed instructions only, run **Verify the installed disks** and then **Package verified desktop downloads as ZIP** with the test run number. Keep the disk itself identical. **Build distribution desktops** installs the selected distribution and starts **Test and publish distribution disks**. Run the latter separately only to retry the release from a known installation. There is no need to run any of these four workflows to add the two Xfce editions.
 
 ### The helloSystem download and historical copies
 
-The [separate check of the earlier helloSystem disk](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49207212071/job/151380367970) recovered the disk with SHA-256 `a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50` from its original 7-Zip archive. The current ZIP contains a different installation. Only the current ZIP appears in the download table.
+The [separate check of the earlier helloSystem disk](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/49207212071/job/151380367970) recovered the disk with SHA-256 `a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50` from its original 7-Zip archive. The current ZIP contains a different installation. Only the current ZIP appears in the download table.
 
-[Run 49209667392](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49209667392) checked all six redundant copies and removed four temporary disk downloads from GitHub Actions. The job edited the notes on the [November 30 test release from run 46482003026](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) first. GitHub locked the release when the notes changed. The job stopped with the standalone disk still attached. Its SHA-256 checksum matches the disk inside the current ZIP. The old release also holds the original compressed archive. Leave that release intact.
+[Run 49209667392](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/49209667392) checked all six redundant copies and removed four temporary disk downloads from GitHub Actions. The job edited the notes on the [November 30 test release from run 46482003026](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) first. GitHub locked the release when the notes changed. The job stopped with the standalone disk still attached. Its SHA-256 checksum matches the disk inside the current ZIP. The old release also holds the original compressed archive. Leave that release intact.
 
-[Run 49209919983](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/49209919983) removed the standalone disk from the [earlier test release](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46481117684-1) before editing its notes. Both releases now point readers to the same current ZIP. Both old archives kept their original identifiers, sizes and SHA-256 checksums. All 15 other Actions files and every other release file also matched the records taken before cleanup. The temporary cleanup jobs have been removed from the workflow.
+[Run 49209919983](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/49209919983) removed the standalone disk from the [earlier test release](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/releases/tag/development-hellosystem-46481117684-1) before editing its notes. Both releases now point readers to the same current ZIP. Both old archives kept their original identifiers, sizes and SHA-256 checksums. All 15 other Actions files and every other release file also matched the records taken before cleanup. The temporary cleanup jobs have been removed from the workflow.
 
 For future promotions, complete any approved removal from an editable test release before editing its notes. Check the compressed backup first. A change to the notes can lock all remaining attachments.
 

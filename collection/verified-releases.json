@@ -1,5 +1,5 @@
 {
-  "repository": "AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox",
+  "repository": "AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox",
   "editions": {
     "xfce": {
       "source": "development-zip-xfce-48839505945-1",

@@ -13,24 +13,18 @@ on:
       source_run:
         type: string
         description: Distribution installation run on this branch
-  push:
-    branches: [development]
-    paths:
-      - .github/workflows/test-distributions.yml
-      - editions/distributions/get-disk.sh
-      - editions/distributions/verify.py
 permissions:
   actions: read
   contents: write
 jobs:
   verify:
-    if: github.ref_name == 'development' && (inputs.source_run != '' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[verify disks]'))
+    if: github.ref == 'refs/heads/development'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || contains(github.event.head_commit.message, '[hellosystem]') && '["hellosystem"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd","hellosystem"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON((inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd","hellosystem"]' || format('["{0}"]', inputs.edition)) }}
     env:
       EDITION: ${{ matrix.edition }}
       SOURCE_RUN: ${{ inputs.source_run }}

@@ -1,27 +1,18 @@
 name: Verify the installed disks
 on:
-  push:
-    branches: [development]
-    paths:
-      - BETTER_AGENTS.md
-      - .github/workflows/repackage.yml
-      - collection/**
-      - editions/**
-      - scripts/**
-      - verify_desktop.py
   workflow_dispatch:
     inputs:
       edition:
         description: Desktop to verify
         type: choice
-        options: [all, xfce, gnome, plasma, cwm, ghostbsd, nomadbsd, hellosystem]
+        options: [all, freebsd-15.2-xfce, freebsd-14.5-xfce, xfce, gnome, plasma, cwm, ghostbsd, nomadbsd, hellosystem]
         default: all
 permissions:
   contents: read
 
 jobs:
   select:
-    if: github.ref == 'refs/heads/development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check disks '))
+    if: github.ref == 'refs/heads/development'
     runs-on: ubuntu-24.04
     outputs:
       editions: ${{ steps.list.outputs.editions }}
@@ -33,13 +24,12 @@ jobs:
         name: Select the requested editions
         env:
           REQUEST: ${{ inputs.edition }}
-          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           python3 - <<'PY'
-          import json, os, re
+          import json, os
           from pathlib import Path
           editions = json.loads(Path("collection/editions.json").read_text())
-          requested = os.environ["REQUEST"] or re.search(r"\[check disks ([a-z,]+)\]", os.environ["MESSAGE"])[1]
+          requested = os.environ["REQUEST"]
           choices = list(editions) if requested == "all" else requested.split(",")
           if not set(choices) <= editions.keys() or len(set(choices)) != len(choices):
               raise SystemExit("Check the edition names in collection/editions.json.")

@@ -1,14 +1,5 @@
 name: Build distribution desktops
 on:
-  push:
-    branches: [development]
-    paths:
-      - .github/workflows/distributions.yml
-      - editions/distributions/build.py
-      - editions/distributions/media.py
-      - editions/distributions/ghostbsd.sh
-      - editions/distributions/nomadbsd.sh
-      - editions/distributions/hellosystem.sh
   workflow_dispatch:
     inputs:
       edition:
@@ -20,7 +11,7 @@ permissions:
   contents: read
 jobs:
   prepare:
-    if: github.ref_name == 'development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build disks]'))
+    if: github.ref == 'refs/heads/development'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -28,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || contains(github.event.head_commit.message, '[hellosystem]') && '["hellosystem"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd","hellosystem"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON((inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd","hellosystem"]' || format('["{0}"]', inputs.edition)) }}
     steps:
       - uses: actions/checkout@v6
         with:
