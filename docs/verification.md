@@ -10,12 +10,16 @@ The verifier checked the computer name, running kernel, and installed system pro
 
 During the first FreeBSD 14.5 test, VirtualBox reported a device lock error while the verifier was reading the package list. The verifier started over with a fresh copy of the same disk. The complete test passed with the same settings.
 
-Both trial downloads passed the check without signing in to GitHub. Each ZIP contained the six expected files. Each extracted disk had the same checksum as the unbooted original. The edition names link to the public releases. The checksums link to the jobs that tested and packaged the disks.
+We downloaded each trial ZIP without signing in to GitHub. Both archives contained the six expected files. The [publication jobs](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677) compared all 20 files with their approved copies and repeated the download and extraction checks on the two final releases. Each extracted disk had the same checksum as the unbooted original.
+
+The edition names link to the public releases. The checksums link to the jobs that tested and packaged the disks.
 
 | Edition | Computer name | Kernel and system programs | Xfce session manager | Disk SHA-256 |
 | --- | --- | --- | --- | --- |
 | [FreeBSD 15.2 with Xfce](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/releases/tag/virtualbox-2026.12.21-freebsd-15.2-xfce) | `fbsd-15-2-xfce` | `15.2-RELEASE` | `4.20.5` | [`15d0d2ece62feffd834d14a9ee316c3a01396ec5fcf620b1cc06238c945cad5c`](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50876069934/job/157035192468) |
 | [FreeBSD 14.5 with Xfce](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/releases/tag/virtualbox-2026.12.21-freebsd-14.5-xfce) | `fbsd-14-5-xfce` | `14.5-RELEASE-p5` | `4.20.4` | [`6b36c933de355e63f79d784b5013451552cc2e965c126615f9577f775a60807b`](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50877468101/job/157040042194) |
+
+The [download table check](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677/job/157062990065) confirmed that the sizes and download links for the nine editions matched GitHub’s release records. All 38 release links in the README worked without signing in.
 
 ## The original seven editions
 

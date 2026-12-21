@@ -117,11 +117,13 @@ def copy_source(record, disk, folder):
 
 
 def notes_for(record, parts):
-    files = ", ".join(f"[`{name}`]({HOME}/releases/download/{record['tag']}/{name})" for name in parts)
+    links = [f"[`{name}`]({HOME}/releases/download/{record['tag']}/{name})" for name in parts]
     if len(parts) == 1:
-        instructions = f"Download {files} and extract the contents into a permanent folder."
+        instructions = f"Download {links[0]} and extract the contents into a permanent folder."
     else:
-        instructions = (f"Save all {len(parts)} files in the same folder. Download {files}.\n\n"
+        count = {2: "both", 3: "all three"}.get(len(parts), f"all {len(parts)}")
+        files = "\n".join(f"- {link}" for link in links)
+        instructions = (f"Download {count} files to the same folder.\n\n{files}\n\n"
                         f"Open **{parts[-1]}** in an archive manager that supports split ZIP files. "
                         "Choose **Extract** once.")
     return (instructions + "\n\nOpen **START-HERE.txt** in the extracted folder for the VirtualBox settings "
@@ -175,8 +177,9 @@ def publish(edition):
             existing = wait_for_draft(tag)
         release = existing
         endpoint = f"releases/{release['id']}"
+        # GitHub's web editor saves line breaks as CRLF.
         require(release["target_commitish"] == REVISION and not release["prerelease"] and
-                release["name"] == title and release["body"].strip() == notes.strip(),
+                release["name"] == title and release["body"].replace("\r\n", "\n").strip() == notes.strip(),
                 "The release does not match the intended revision, title or instructions.")
         if release["draft"]:
             uploaded = fingerprint(release)

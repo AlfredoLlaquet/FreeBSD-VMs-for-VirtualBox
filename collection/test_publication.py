@@ -130,6 +130,23 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(writes, ["refs/tags/" + self.records[e]["tag"] for e in promote.NEW_EDITIONS])
         self.assertEqual({name: tags[name] for name in previous}, previous)
 
+    def test_release_notes_list_every_archive_part_in_order(self):
+        self.enterContext(patch.dict(os.environ, GITHUB_RUN_ID="123"))
+        record = self.records["freebsd-15.2-xfce"]
+        for parts, wording in [
+                (["disk.zip"], "extract the contents"),
+                (["disk.z01", "disk.zip"], "Download both files"),
+                (["disk.z01", "disk.z02", "disk.zip"], "Download all three files")]:
+            notes = promote.notes_for(record, parts)
+            self.assertIn(wording, notes)
+            links = [f"[`{name}`]({promote.HOME}/releases/download/{record['tag']}/{name})" for name in parts]
+            if len(parts) == 1:
+                self.assertIn("Download " + links[0], notes)
+            else:
+                self.assertEqual([line for line in notes.splitlines() if line.startswith("- ")],
+                                 ["- " + link for link in links])
+                self.assertIn("Open **disk.zip**", notes)
+
     def test_only_15_2_becomes_latest_and_retries_do_not_republish(self):
         self.enterContext(patch.dict(os.environ, GITHUB_RUN_ID="123", RUNNER_TEMP=str(self.root)))
         for edition in promote.NEW_EDITIONS:
@@ -147,6 +164,7 @@ class PublicationTests(unittest.TestCase):
                     patch.object(promote, "copy_source", return_value=parts), \
                     patch.object(promote.audit, "main") as audit, patch.object(promote, "github") as command:
                 promote.publish(edition)
+                release["body"] = release["body"].replace("\n", "\r\n")
                 promote.publish(edition)
                 latest = "true" if edition == "freebsd-15.2-xfce" else "false"
                 command.assert_called_once_with("release", "edit", tag, "--repo", REPOSITORY,

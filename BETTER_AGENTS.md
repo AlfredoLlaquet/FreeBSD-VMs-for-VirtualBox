@@ -2,13 +2,15 @@ In this file, the agents must maintain the change history, record the decisions 
 
 # Maintaining the VirtualBox desktop collection
 
-## December 21, 2026 — Current work
+## December 21, 2026 — Nine verified releases
 
-Alfredo approved the repository rename, FreeBSD 14.5 and 15.2 with Xfce, immutable publication after testing, and promotion to the default branch. The repository has its new name, GitHub redirects the old address, and the OpenBSD and Other BSD collections now link directly to the new address. Preserve all seven earlier releases and their tags. The new builder selects and checks each release’s own cloud disk. All eight local tests and the workflow and shell syntax checks passed.
+Alfredo approved the repository rename, FreeBSD 14.5 and 15.2 with Xfce, immutable publication after testing, and promotion to the default branch. The repository has its new name, GitHub redirects the old address, and the OpenBSD and Other BSD collections now link directly to the new address. Preserve all seven earlier releases and their tags. The new builder selects and checks each release’s own cloud disk. All nine local tests and the workflow and shell syntax checks passed.
 
 [Preparation run 50874322211](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50874322211) completed both installations at `e6dee38c75121a7473fd8def695b58231d706426`. [FreeBSD 15.2 trial 50876069934](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50876069934) started at `9b417ea2fbeb29eb22fff75cfacea634611c7e95`. [FreeBSD 14.5 trial 50877468101](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50877468101) started at `71986c78585d6fbbd27f21f37b37c42b0f211920`. The tests passed on independent copies. The first 14.5 copy stopped when VirtualBox reported a device lock error. The automatic retry passed on a new copy with the same 3072 MB and two processors. Both anonymous trial downloads matched their original disks. The [verification record](docs/verification.md) identifies the kernel, system programs, Xfce session manager and checksum for each disk.
 
-The release list now identifies all nine editions. The two new rows in the working copy use the final tag names. [Publication run 50882627677](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677) reserved the two new tags at `1991e2c4c56b9ebd06c4996a3f49985746bd24a7`. The two jobs are checking the trial files before publication. Confirm the two immutable releases match the trial files, that FreeBSD 15.2 is the latest release, and that all seven older tags and 69 files are unchanged. The final job checks the public links and regenerates the table. On interruption, inspect the tags and drafts and retry only the failed jobs at the same revision. After verification, advance `main` without forcing it, verify both branches and update the GitHub description.
+[Publication run 50882627677](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677) reserved the two new tags at `1991e2c4c56b9ebd06c4996a3f49985746bd24a7` and published the 20 approved files. Both final downloads matched the original disks. The [link check](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677/job/157062990065) regenerated the same download table and checked all 38 release links. GitHub lists FreeBSD 15.2 with Xfce as the latest release. All nine releases are immutable. The previous seven tags still point to `13a568ed8937253a9925eca9f0fcb15d59f0c3b2`. All 69 earlier files retained their identifiers, sizes and checksums.
+
+All nine public release descriptions match the updated generator. Each description uses the new address and lists each part of a split ZIP separately. The older printed guides remain inside their original archives. The repository description and the README should describe the same nine disks. For a future change to the guide, use the manual download check below. Leave the published tags and archives in place.
 
 ## Working rules for every change
 
@@ -61,7 +63,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `docs/screenshots/ghostbsd.png`, `docs/screenshots/nomadbsd.png`, `docs/screenshots/hellosystem.png` | Original GhostBSD MATE, NomadBSD Xfce, and helloSystem test screenshots. The README now links to the screenshot for each release. |
 | `editions/freebsd.py` | Select the official disk, checksum, machine name and output filename for a specific FreeBSD release and desktop. |
 | `collection/check_links.py` | Compare the README with the approved release list and check the public pages, downloads and screenshots without an account. |
-| `collection/test_publication.py` | Check download table matching, trial job eligibility, tag selection and repeat publication without contacting GitHub. |
+| `collection/test_publication.py` | Check the download table, release descriptions, trial job eligibility, tag selection and repeat publication without contacting GitHub. |
 | `editions/test_freebsd.py` | Check image selection, guest identity and version differences without booting a guest. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
@@ -139,15 +141,15 @@ Alfredo authorized immutable releases of the exact ZIPs checked on December 11. 
 
 All seven releases are immutable. The 69 uploaded files matched the original names, sizes and SHA-256 checksums. Downloading the 14 ZIP files and numbered parts without signing in reproduced all seven original disk checksums. We left the operating systems and archives unchanged. The [verification record](docs/verification.md) and [setup guide](README.md) link to the published copies. `collection/update_readme.py` recognizes the approved release for each disk so refreshing the table keeps those links.
 
-### Releasing the two additional Xfce editions
+## Release procedure for the two additional Xfce editions
 
-All release work runs on GitHub through **Actions** on the working branch. Use **Prepare desktop packages** and choose `both-new-xfce` for the pair or select one by its full name. Wait for the powered-off images to pass comparison. Within two days, start **Verify and publish desktop editions** with the same selection and the preparation run number. Each job tests its own copy in VirtualBox, creates a trial download, and checks that the public ZIP contains the disk that passed. If a single installation fails, retry that edition alone and keep the other result.
+All release work runs on GitHub through **Actions** on the working branch. Use **Prepare desktop packages** and choose `both-new-xfce` for the pair or select one by its full name. Wait for the preparation jobs to save the powered-off disks and their checksums. Within two days, start **Verify and publish desktop editions** with the same selection and the preparation run number. Each job tests its own copy in VirtualBox, creates a trial download, and checks that the public ZIP contains the disk that passed. If a single installation fails, retry that edition alone and keep the other result.
 
 Only after both downloads pass, add their trial tags, job numbers, file sizes and checksums to `collection/verified-releases.json`. Record the original disks and archive parts in the other two collection lists. Choose fresh public tags. After review and authorization, select `publish-verified` in **Verify and publish desktop editions**. This runs **Publish the verified VirtualBox ZIP files**. It must leave the December 14 tags and downloads unchanged. Check the draft, tag and checksums before retrying an interrupted publication. Mark FreeBSD 15.2 with Xfce as the latest release. Prepare the versioned links and sizes in the working copy before publication. The release job regenerates the table from the published downloads, checks each public link and compares the resulting README with the working copy. To repeat only those checks, choose `check-downloads` in **Verify and publish desktop editions**. Correct any discrepancies before promotion.
 
 For an approved change to printed instructions only, run **Verify the installed disks** and then **Package verified desktop downloads as ZIP** with the test run number. Keep the disk itself identical. **Build distribution desktops** installs the selected distribution and starts **Test and publish distribution disks**. Run the latter separately only to retry the release from a known installation. There is no need to run any of these four workflows to add the two Xfce editions.
 
-### The helloSystem download and historical copies
+## The helloSystem download and historical copies
 
 The [separate check of the earlier helloSystem disk](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/49207212071/job/151380367970) recovered the disk with SHA-256 `a6a9d39ed845895f43f31c4047f88bba7d6f5c20fb807e61c979ee4cadf2bd50` from its original 7-Zip archive. The current ZIP contains a different installation. Only the current ZIP appears in the download table.
 
@@ -157,6 +159,6 @@ The [separate check of the earlier helloSystem disk](https://github.com/AlfredoL
 
 For future promotions, complete any approved removal from an editable test release before editing its notes. Check the compressed backup first. A change to the notes can lock all remaining attachments.
 
-### Checks before promotion
+## Checks before promotion
 
 The link checks covered every archive part, release page, screenshot and relative link in the guides. The README updater reproduced the same public links from both the old and new tables and rejected a simulated change in file size. The publication tests covered a delayed draft, a missing draft and a retry of an already published release. Before each promotion, confirm that `main` is an ancestor of the approved revision. Advance it without forcing the update, then compare the two branch positions on GitHub.

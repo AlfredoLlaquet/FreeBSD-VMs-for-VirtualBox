@@ -418,6 +418,8 @@ The maintainer records the approved releases, filenames, sizes, and checksums in
 
 The [December 14, 2026 publication checks](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/49207212071) covered the seven original editions. We compared the sizes and SHA-256 checksums of all 69 files, then downloaded every public ZIP and checked the extracted disks against [the original disk checksums](collection/original-disks.json).
 
+On December 21, 2026, we [published and checked the FreeBSD 15.2 and 14.5 Xfce downloads](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677). Both disks matched their originals after we downloaded the public ZIPs and extracted them. The [final check](https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox/actions/runs/50882627677/job/157062990065) reproduced the table for all nine editions and confirmed that all 38 links to release pages and files worked without signing in.
+
 ### License
 
 The project’s original scripts, workflows, configuration and documentation use the [Unlicense](LICENSE). The operating systems and bundled applications retain their individual licenses. See the [third-party notices](THIRD-PARTY-NOTICES.txt).
