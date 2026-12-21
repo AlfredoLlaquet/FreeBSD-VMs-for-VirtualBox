@@ -8,8 +8,17 @@ tag=${3:?Specify a new release tag.}
 root=$(cd "$(dirname "$0")/.." && pwd)
 export GH_REPO=${GITHUB_REPOSITORY:?}
 target=${RELEASE_TARGET:-${GITHUB_SHA:?}}
-branch=${GITHUB_REF_NAME:?}
-[[ $branch == development || $branch == main ]]
+if [[ ${GITHUB_REF_NAME:?} != development || $GH_REPO != "$(jq -er .repository "$root/collection/verified-releases.json")" ]]; then
+    echo "Publish trial ZIPs from the collection's development branch only." >&2
+    exit 1
+fi
+tag_options=(--verify-tag)
+if [[ $edition =~ ^(ghostbsd|nomadbsd|hellosystem)$ && $tag == "development-$edition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" ]]; then
+    tag_options=()
+elif [[ $tag != "development-zip-$edition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" ]]; then
+    echo "The trial tag must identify this edition, run and attempt." >&2
+    exit 1
+fi
 name=$(jq -er --arg key "$edition" '.[$key].name' "$root/collection/editions.json")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -45,27 +54,40 @@ done | LC_ALL=C sort > "$work/local.tsv"
     echo
     echo "[Read the setup guide](https://github.com/$GH_REPO#readme) · [See the packaging run](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)"
 } > "$work/notes.md"
-prerelease=()
-if [[ $branch == development ]]; then prerelease=(--prerelease); fi
 # Use a unique tag. A retry can recover a draft or confirm an identical release.
-if ! gh release view "$tag" --json isDraft --jq .isDraft > "$work/draft" 2>/dev/null; then
-    gh release create "$tag" --draft "${prerelease[@]}" --target "$target" --latest=false \
+if ! gh release view "$tag" --json isDraft,apiUrl > "$work/release.json" 2>/dev/null; then
+    gh release create "$tag" --draft --prerelease "${tag_options[@]}" --target "$target" --latest=false \
        --title "$name for VirtualBox" --notes-file "$work/notes.md"
-    echo true > "$work/draft"
+    # GitHub can take a moment to list a draft it has just accepted.
+    for attempt in {1..30}; do
+        if gh release view "$tag" --json isDraft,apiUrl > "$work/release.json"; then break; fi
+        if (( attempt == 30 )); then
+            echo "GitHub accepted the draft for $tag but has not listed it. Inspect the draft before retrying." >&2
+            exit 1
+        fi
+        sleep 2
+    done
 fi
-if [[ $(cat "$work/draft") == true ]]; then
+id=$(jq -er '.apiUrl | split("/") | last | select(test("^[0-9]+$"))' "$work/release.json")
+draft=$(jq -r '.isDraft' "$work/release.json")
+if [[ $draft == true ]]; then
     gh release upload "$tag" "${files[@]}" --clobber
 fi
-id=$(gh release view "$tag" --json apiUrl --jq '.apiUrl | split("/") | last')
-gh api --paginate "repos/$GH_REPO/releases/$id/assets" --jq '.[] | [.name,.size,.digest] | @tsv' \
-   | LC_ALL=C sort > "$work/github.tsv"
+for attempt in {1..30}; do
+    gh api --paginate "repos/$GH_REPO/releases/$id/assets" --jq '.[] | [.name,.size,.digest] | @tsv' \
+       | LC_ALL=C sort > "$work/github.tsv"
+    if cmp -s "$work/local.tsv" "$work/github.tsv"; then break; fi
+    sleep 2
+done
 diff -u "$work/local.tsv" "$work/github.tsv"
-if [[ $(cat "$work/draft") == true ]]; then
-    gh release edit "$tag" --draft=false "${prerelease[@]}" --latest=false --notes-file "$work/notes.md"
+if [[ $draft == true ]]; then
+    gh release edit "$tag" --draft=false --prerelease --latest=false --notes-file "$work/notes.md"
 fi
-gh release view "$tag" --json url,isDraft,isPrerelease,assets --jq '{url,isDraft,isPrerelease,files:[.assets[].name]}'
+gh api "repos/$GH_REPO/releases/$id" | jq -e --arg tag "$tag" '
+    select(.tag_name == $tag and .draft == false and .prerelease == true)
+    | {url: .html_url, id, files: [.assets[].name]}'
 
-# Repackaging has a separate audit against the earlier, independently tested disk.
+# Some workflows run the public download check as a separate step.
 if [[ -z ${CHECK_RUN:-} ]]; then
     python3 "$root/collection/audit.py" "$GITHUB_REPOSITORY" "$tag" "$output/IMAGE-INFO.txt"
 fi

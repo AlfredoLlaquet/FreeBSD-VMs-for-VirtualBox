@@ -3,7 +3,11 @@
 set -euo pipefail
 
 tag=${1:?Specify the new release tag.}
-[[ ${GITHUB_REF_NAME:?} == development && $tag =~ ^development-zip-[a-z]+-[0-9]+-[0-9]+$ ]]
+if [[ ${GITHUB_REF_NAME:?} != development || ! $tag =~ ^development-zip-([a-z0-9.-]+)-[0-9]+-[0-9]+$ ]] ||
+    ! jq -e --arg key "${BASH_REMATCH[1]}" 'has($key)' "$(dirname "$0")/editions.json" > /dev/null; then
+    echo "The trial tag must identify a known edition and a run on the development branch." >&2
+    exit 1
+fi
 repo=${GITHUB_REPOSITORY:?}
 sha=${GITHUB_SHA:?}
 # A progress commit can advance development after this run starts. Accept only

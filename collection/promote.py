@@ -11,6 +11,11 @@ import time
 
 import audit
 
+# The archive list is a history of all downloads, not a request to publish them all.
+NEW_EDITIONS = ("freebsd-14.5-xfce", "freebsd-15.2-xfce")
+LATEST = "freebsd-15.2-xfce"
+AUDIT_STEP = "Download the public ZIP without signing in and compare the extracted disk"
+
 
 def require(condition, message):
     if not condition:
@@ -25,10 +30,33 @@ def api(path, *args):
     return json.loads(github("api", "repos/" + REPOSITORY + "/" + path, *args))
 
 
+def approved_record(edition):
+    """Confirm which disk passed the anonymous download test for this release."""
+    require(edition in NEW_EDITIONS, f"{edition} is outside this publication.")
+    require(edition in RECORDS, f"No release has been approved for {edition}.")
+    record = RECORDS[edition]
+    source = re.fullmatch(rf"development-zip-{re.escape(edition)}-([0-9]+)-([0-9]+)", record["source"])
+    require(source, f"The approved trial tag does not identify a build of {edition}.")
+    require(re.fullmatch(rf"virtualbox-[0-9]{{4}}\.[0-9]{{2}}\.[0-9]{{2}}-{re.escape(edition)}", record["tag"]),
+            f"The public tag must identify the date and edition for {edition}.")
+    run, attempt = source.groups()
+    jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")["jobs"]
+    require(any(job["id"] == record["job"] and job["conclusion"] == "success"
+                and job["name"].split(" / ")[-1] == f"Make the {edition} download"
+                and any(step["name"] == AUDIT_STEP and step["conclusion"] == "success"
+                        for step in job["steps"]) for job in jobs),
+            f"GitHub has no successful download check for {edition} in job {record['job']}.")
+    return record
+
+
 def reserve_tags():
-    """Give each edition its own tag at the revision that started this run."""
+    """Reserve only the two new tags. Leave every previous release at its original revision."""
+    entries = [approved_record(edition) for edition in NEW_EDITIONS]
     existing = {item["ref"]: item["object"]["sha"] for item in api("git/matching-refs/tags/")}
-    for entry in RECORDS.values():
+    for entry in entries:
+        ref = "refs/tags/" + entry["tag"]
+        require(existing.get(ref, REVISION) == REVISION, f"Another revision already uses {ref}.")
+    for entry in entries:
         ref = "refs/tags/" + entry["tag"]
         if ref not in existing:
             saved = api("git/refs", "--method", "POST", "-f", "ref=" + ref, "-f", "sha=" + REVISION)
@@ -39,7 +67,9 @@ def reserve_tags():
 
 def fingerprint(release):
     files = release["assets"]
-    require(all(a["state"] == "uploaded" and a["digest"].startswith("sha256:") for a in files),
+    require(len({a["name"] for a in files}) == len(files) and
+            all(a["state"] == "uploaded" and re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or "")
+                for a in files),
             "GitHub has not finished processing every upload.")
     return {a["name"]: [a["size"], a["digest"].split(":")[1]] for a in files}
 
@@ -63,6 +93,9 @@ def copy_source(record, disk, folder):
     require(source["tag_name"] == record["source"] and source["prerelease"] and not source["draft"],
             "The original release does not match the reviewed prerelease.")
     require(fingerprint(source) == record["assets"], "The set of original downloads has changed.")
+    required = {"START-HERE.txt", "IMAGE-INFO.txt", "SHA256SUMS-downloads.txt", "PACKAGES.txt",
+                "verification.txt", "before-login.png", "desktop.png", "terminal.png"}
+    require(required <= record["assets"].keys(), "The trial is missing instructions or test evidence.")
     for name, expected in record["assets"].items():
         require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", name) and not name.lower().endswith(".vdi"),
                 f"Unexpected download name: {name}")
@@ -70,7 +103,7 @@ def copy_source(record, disk, folder):
         audit.download(f"{HOME}/releases/download/{record['source']}/{name}", folder / name)
         verify_file(folder / name, expected)
     stem = disk["name"]
-    parts = sorted(n for n in record["assets"] if re.fullmatch(re.escape(stem) + r"\.z(ip|[0-9]{2})", n))
+    parts = sorted(n for n in record["assets"] if re.fullmatch(r".+\.z(ip|[0-9]{2})", n))
     require(parts == [f"{stem}.z{i:02d}" for i in range(1, len(parts))] + [stem + ".zip"],
             "One or more parts of the ZIP are missing.")
     sums = "".join(f"{record['assets'][name][1]}  {name}\n" for name in parts)
@@ -122,9 +155,13 @@ def wait_for_draft(tag):
 
 
 def publish(edition):
-    record = RECORDS[edition]
+    record = approved_record(edition)
     disk = json.loads((ROOT / "original-disks.json").read_text())[edition]
-    title = json.loads((ROOT / "editions.json").read_text())[edition]["name"] + " for VirtualBox"
+    profile = json.loads((ROOT / "editions.json").read_text())[edition]
+    title = profile["name"] + " for VirtualBox"
+    require(disk["name"] == f"FreeBSD-{profile['version']}-Xfce-amd64"
+            and edition == f"freebsd-{profile['version']}-xfce",
+            f"The recorded disk belongs to a different edition than {edition}.")
     tag = record["tag"]
     require(api(f"git/ref/tags/{tag}")["object"]["sha"] == REVISION, "The release tag has moved.")
     with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as work:
@@ -156,7 +193,7 @@ def publish(edition):
             require(fingerprint({"assets": uploaded}) == record["assets"],
                     "GitHub has not confirmed the original size and checksum of every draft file.")
             require(api(f"git/ref/tags/{tag}")["object"]["sha"] == REVISION, "The tag has moved.")
-            latest = "true" if edition == next(iter(RECORDS)) else "false"
+            latest = "true" if edition == LATEST else "false"
             github("release", "edit", tag, "--repo", REPOSITORY, "--draft=false", "--latest=" + latest)
         for _ in range(15):
             final = api(endpoint)
@@ -167,6 +204,9 @@ def publish(edition):
                 fingerprint(final) == record["assets"], "GitHub has not confirmed the exact immutable release.")
         print(final["html_url"], flush=True)
         audit.main(REPOSITORY, tag, folder / "IMAGE-INFO.txt")
+        if edition == LATEST:
+            require(api("releases/latest")["id"] == final["id"],
+                    f"GitHub did not mark {tag} as the latest release.")
 
 
 if __name__ == "__main__":
@@ -176,6 +216,8 @@ if __name__ == "__main__":
     HOME = "https://github.com/" + REPOSITORY
     manifest = json.loads((ROOT / "verified-releases.json").read_text())
     require(REPOSITORY == manifest["repository"], "This release list belongs to a different repository.")
+    require(os.environ["GITHUB_REF"] == "refs/heads/development",
+            "Run the publication workflow on the development branch.")
     RECORDS = manifest["editions"]
     if sys.argv[1] == "reserve":
         reserve_tags()

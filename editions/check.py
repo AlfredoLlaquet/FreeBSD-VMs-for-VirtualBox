@@ -12,6 +12,7 @@ from PIL import Image, ImageFilter, ImageOps
 
 import emulator
 import vbox
+from freebsd import EDITIONS
 from remote import Guest, available_port, checked, wait_for
 
 PATH = "export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/X11R6/bin:/usr/local/bin:/usr/local/sbin; "
@@ -64,6 +65,8 @@ def processes(programs):
 
 
 def verify(args, guest, keyboard, evidence):
+    edition = EDITIONS[args.edition] if args.system == "FreeBSD" else None
+    desktop = edition.desktop if edition else args.edition
     record = [f"{args.system} / {args.edition} / {args.memory} MB / {args.backend}"]
     def save(message):
         record.append(message)
@@ -82,7 +85,7 @@ def verify(args, guest, keyboard, evidence):
         return wait_for(label, probe, time.monotonic() + seconds, pause=4)
 
     def greeter():
-        code = GDM if args.edition == "gnome" else XLOGIN
+        code = GDM if desktop == "gnome" else XLOGIN
         return until("Waiting for graphical login", lambda: guest.root(PATH + code, 30), 260)
 
     def close_activities():
@@ -143,12 +146,12 @@ def verify(args, guest, keyboard, evidence):
         raise RuntimeError("Unexpected OS or architecture")
     if args.system == "OpenBSD" and must("uname -r") != "8.0":
         raise RuntimeError("Unexpected OpenBSD release")
-    if args.system == "FreeBSD" and not must("freebsd-version -u").startswith("15.1-RELEASE"):
-        raise RuntimeError("Unexpected FreeBSD release")
+    if edition:
+        save(guest.check_freebsd(edition))
     inventory = "pkg_info -q" if args.system == "OpenBSD" else "pkg query '%n-%v'"
     (evidence / "PACKAGES.txt").write_text(must(inventory + " | sort") + "\n")
     save(must("df -h; sysctl hw.physmem"))
-    monitor_session = args.edition in ("gnome", "plasma")
+    monitor_session = desktop in ("gnome", "plasma")
     if monitor_session:
         qa = '"$HOME/.mvm-display-test"'
         must(f'umask 077; mkdir -p {qa} "$HOME/.config/autostart" && '
@@ -156,16 +159,16 @@ def verify(args, guest, keyboard, evidence):
              f'printf %s {shlex.quote(SESSION_ENTRY)} > "$HOME/.config/autostart/mvm-verification.desktop"')
     greeter()
     snap("before-login")
-    names = PROCESSES[args.edition].copy()
-    if args.edition == "plasma":
+    names = PROCESSES[desktop].copy()
+    if desktop == "plasma":
         names.append("kwin_x11")
     must(f'! pgrep -x -u "$(id -u)" {names[0]} >/dev/null')
     # GDM appears as soon as its process starts. Wait for the interactive greeter.
-    if args.edition == "gnome":
+    if desktop == "gnome":
         time.sleep(8)
     keyboard.type_text("desktop")
     keyboard.key("ret")
-    if args.edition == "gnome":
+    if desktop == "gnome":
         snap("password-prompt", password_prompt=True)
     else:
         time.sleep(1.5)
@@ -180,7 +183,7 @@ def verify(args, guest, keyboard, evidence):
         raise
     if monitor_session:
         until("Waiting for the desktop autostart phase", lambda: user(f'test -f {qa}/ready'), 200)
-        if args.edition == "plasma":
+        if desktop == "plasma":
             # The workspace process predates both the visible panel and the end of KSplash.
             panel = r'for win in $(xprop -root _NET_CLIENT_LIST | grep -oE "0x[[:xdigit:]]+"); do xprop -id "$win" _NET_WM_WINDOW_TYPE | grep -q _NET_WM_WINDOW_TYPE_DOCK && exit 0; done; exit 1'
             xenv = f'export DISPLAY="$(cat {qa}/display)" XAUTHORITY="$(cat {qa}/authority)"; '
@@ -192,7 +195,7 @@ def verify(args, guest, keyboard, evidence):
     if args.smoke:
         save("Lower-memory boot, graphical login and desktop processes passed.")
         return
-    if args.edition == "cwm":
+    if desktop == "cwm":
         commands = " ".join(CWM_APPS.split())
         save(must(f'for p in {commands}; do command -v "$p" || exit 1; done; '
                   'fc-match -f "%{family}\\n" "JetBrains Mono" | grep -Fi "JetBrains Mono"; '
@@ -215,7 +218,7 @@ def verify(args, guest, keyboard, evidence):
         keyboard.type_text("xterm")
         keyboard.key("ret")
     until("Checking the terminal launched from the graphical desktop", lambda: user(processes(["xterm"])), 95)
-    if args.edition == "gnome":
+    if desktop == "gnome":
         close_activities()
     time.sleep(2)
     marker = "/tmp/mvm-proof-" + secrets.token_hex(5)
@@ -232,7 +235,7 @@ def verify(args, guest, keyboard, evidence):
             must(f'printf %s {shlex.quote(focus)} > {qa}/focus.c && '
                  f'cc -I/usr/X11R6/include -I/usr/local/include -L/usr/X11R6/lib -L/usr/local/lib '
                  f'-o {qa}/focus {qa}/focus.c -lX11')
-            if args.edition == "gnome":
+            if desktop == "gnome":
                 close_activities()
             else:
                 keyboard.key("esc")
@@ -245,7 +248,7 @@ def verify(args, guest, keyboard, evidence):
         keyboard.key("ret")
     save("Interactive xterm: " + until("Checking the interactive GUI terminal", lambda: user(probe), 45))
     snap("terminal")
-    if args.edition == "cwm":
+    if desktop == "cwm":
         keyboard.key("meta_l", "l")
         until("Checking xlock", lambda: user(processes(["xlock"])), 40)
         time.sleep(2)
@@ -258,13 +261,15 @@ def verify(args, guest, keyboard, evidence):
         save("cwm shortcuts launched the file manager and terminal, then locked and unlocked the session.")
     net = ("ftp -V -w 20 -o /dev/null https://cdn.openbsd.org/pub/OpenBSD/8.0/amd64/SHA256"
            if args.system == "OpenBSD" else
-           "fetch -T 20 -qo /dev/null https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest/CHECKSUM.SHA256")
+           f"fetch -T 20 -qo /dev/null {edition.source}CHECKSUM.SHA256")
     save(until("Checking DHCP, default route and outgoing HTTPS", lambda:
          user("ifconfig em0 | grep 'inet ' && route -n get default | grep 'gateway:' && " + net), 110))
     guest.root("shutdown -r now", 90)
     new = until("Waiting for a distinct second boot", lambda:
                 user(f'b=$(sysctl -n kern.boottime); [ -n "$b" ] && [ "$b" != {shlex.quote(start)} ] && echo "$b"'), 800)
     greeter()
+    if edition:
+        save(guest.check_freebsd(edition))
     save(f"Reboot returned to graphical login. First boot {start}. Second boot {new}.")
     if args.backend == "virtualbox":
         guest.root("/sbin/shutdown -p now", 90)
@@ -275,13 +280,15 @@ def verify(args, guest, keyboard, evidence):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--system", choices=["OpenBSD", "FreeBSD"], required=True)
-    parser.add_argument("--edition", choices=list(PROCESSES), required=True)
+    parser.add_argument("--edition", choices=EDITIONS, required=True)
     parser.add_argument("--backend", choices=["virtualbox", "qemu"], required=True)
     parser.add_argument("--memory", type=int, required=True)
     parser.add_argument("--disk", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
+    if args.system == "OpenBSD" and args.edition not in PROCESSES:
+        parser.error("Choose an OpenBSD desktop without a FreeBSD version.")
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     disk = args.disk.resolve(strict=True)

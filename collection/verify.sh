@@ -6,8 +6,7 @@ edition=${1:?Specify the edition.}
 disk=$(realpath -e -- "${2:?Specify the extracted VDI.}")
 evidence=$(realpath -m -- "${3:?Specify a directory for the test results.}")
 test -f "$disk"
-# The printed guide and the test must describe the same hardware. These seven
-# machines use BIOS, 128 MB of video memory and the FreeBSD template.
+# The printed guide and the test must describe the same hardware.
 profile=$(jq -ce --arg key "$edition" '.[$key] |
     select(.os == "FreeBSD" and .efi == false and .video == 128)' collection/editions.json)
 memory=$(jq -er '.memory' <<< "$profile")
@@ -49,9 +48,9 @@ for attempt in 1 2 3; do
     if [[ $# -eq 3 ]]; then
       test -s "$evidence/terminal.png"
     fi
-    case "$edition" in
-      xfce|gnome|cwm|plasma) test -s "$evidence/before-login.png" ;;
-    esac
+    if jq -e 'has("desktop")' <<< "$profile" > /dev/null; then
+      test -s "$evidence/before-login.png"
+    fi
     {
       echo "VirtualBox $(VBoxManage --version) verified the desktop with $memory MB of memory."
       echo "Verified virtual processors: $MVM_TEST_CPUS"

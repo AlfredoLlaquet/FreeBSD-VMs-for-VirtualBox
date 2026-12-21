@@ -4,8 +4,8 @@ name="packages-$EDITION"
 branch=${GITHUB_REF_NAME:?}
 id=${SOURCE_RUN:-}
 if [[ -z $id ]]; then
-  # A single-edition preparation may be newer than the last four-edition run.
-  # Select the newest available checkpoint for this edition on the current branch.
+  # Match the full edition name so a newer Xfce disk from another FreeBSD
+  # release cannot take the place of the requested checkpoint.
   runs=$(gh run list --workflow prepare.yml --branch "$branch" --limit 100 --json databaseId,status)
   id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name="$name" -F per_page=100 |
     jq -r --arg name "$name" --argjson runs "$runs" '

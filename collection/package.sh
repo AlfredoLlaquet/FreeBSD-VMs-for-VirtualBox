@@ -18,12 +18,17 @@ work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/package.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 profile=$(jq -ce --arg key "$edition" '.[$key] // empty' "$root/collection/editions.json")
 
-for file in PACKAGES.txt verification.txt desktop.png; do
-    test -s "$proof/$file"
+evidence=(PACKAGES.txt verification.txt desktop.png terminal.png)
+if jq -e 'has("desktop")' <<< "$profile" > /dev/null; then
+    evidence+=(before-login.png)
+fi
+if [[ -s $proof/4096-MB.txt ]]; then evidence+=(4096-MB.txt); fi
+for file in "${evidence[@]}"; do
+    if [[ ! -s $proof/$file ]]; then
+        echo "The VirtualBox test of $edition did not produce $file. Check the test results in $proof." >&2
+        exit 1
+    fi
     cp "$proof/$file" "$output/"
-done
-for file in before-login.png terminal.png 4096-MB.txt; do
-    if [[ -s $proof/$file ]]; then cp "$proof/$file" "$output/"; fi
 done
 cd "$work"
 python3 "$root/collection/guide.py" "$edition" "$name.vdi" > START-HERE.txt
@@ -52,6 +57,7 @@ capacity=$(qemu-img info -f vdi --output=json "$disk" | jq -er '."virtual-size"'
     fi
     echo "Read verification.txt on the release page for the results of the desktop test."
 } > IMAGE-INFO.txt
+cat IMAGE-INFO.txt
 cp IMAGE-INFO.txt START-HERE.txt "$output/"
 extras=(START-HERE.txt SHA256SUMS IMAGE-INFO.txt LICENSE THIRD-PARTY-NOTICES.txt)
 # Keep single-file ZIPs ordinary. Only split an archive that exceeds the

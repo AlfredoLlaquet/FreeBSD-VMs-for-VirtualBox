@@ -6,7 +6,7 @@ In this file, the agents must maintain the change history, record the decisions 
 
 Alfredo approved the repository rename, FreeBSD 14.5 and 15.2 with Xfce, immutable publication after testing, and promotion to the default branch. The repository has its new name. The original seven downloads and their tags must remain intact. The working branch selects each new cloud disk and checks its SHA-256 independently. Local checks covered the two disk names, all six FreeBSD settings, shell syntax and workflow structure. No new disk has been tested or published yet.
 
-Next run **Prepare desktop packages** for both Xfce versions. Record the run here. Finish the guest checks, packaging, publication review and guide, following the release procedure below. A successful installation alone is insufficient to publish a disk.
+Next run **Prepare desktop packages** for both Xfce versions. Record the run here. The working copy includes per-edition verification, ZIP packaging and draft documentation. Before publication, complete the two release records and replace all pending entries in the guide, following the release procedure below. A successful installation alone is insufficient to publish a disk.
 
 ## Working rules for every change
 
@@ -58,6 +58,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `collection/MakeSplitZip.java` | Write standard split ZIP64 archives directly with Apache Commons Compress, including disks whose compressed data exceeds 4 GiB. |
 | `docs/screenshots/ghostbsd.png`, `docs/screenshots/nomadbsd.png`, `docs/screenshots/hellosystem.png` | Original GhostBSD MATE, NomadBSD Xfce, and helloSystem test screenshots. The README now links to the screenshot for each release. |
 | `editions/freebsd.py` | Select the official disk, checksum, machine name and output filename for a specific FreeBSD release and desktop. |
+| `editions/test_freebsd.py` | Check image selection, guest identity and version differences without booting a guest. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
 | `editions/emulator.py`, `editions/vbox.py`, `editions/remote.py` | Start QEMU, start a VirtualBox test copy, and provide guest SSH, keyboard, and monitor operations. |

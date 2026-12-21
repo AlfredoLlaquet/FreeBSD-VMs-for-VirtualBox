@@ -1,5 +1,6 @@
-"""Update the download table from ZIP files that passed the public download check."""
+"""Update download links only after GitHub confirms the approved public files."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,105 +20,105 @@ def api(repository, path):
         return json.load(response)
 
 
+def download_rows(lines, profiles):
+    """Match the first column by name. Two Xfce disks can have identical hardware."""
+    labels = {profile["label"]: key for key, profile in profiles.items()}
+    if len(labels) != len(profiles):
+        raise ValueError("Each edition must have its own download table label.")
+    rows = {}
+    for number, line in enumerate(lines):
+        if not line.startswith("| "):
+            continue
+        fields = [cell.strip() for cell in line.strip("|").split("|")]
+        if fields[0] not in labels:
+            continue
+        edition = labels[fields[0]]
+        if edition in rows:
+            raise ValueError(f'The download table lists {fields[0]} twice.')
+        profile = profiles[edition]
+        if len(fields) != 6 or fields[2:4] != [str(profile["memory"]), str(profile["processors"])]:
+            raise ValueError(f'Check the memory and processor count for {fields[0]}.')
+        rows[edition] = (number, fields)
+    missing = profiles.keys() - rows.keys()
+    if missing:
+        raise ValueError("The download table is missing " +
+                         ", ".join(sorted(profiles[k]["label"] for k in missing)) + ".")
+    return rows
+
+
+def verified_parts(repository, approved, disk):
+    """Read the recorded immutable release directly. A newer trial cannot replace it."""
+    tag = approved["tag"]
+    release = api(repository, f"releases/tags/{tag}")
+    if (release["tag_name"] != tag or release["draft"] or release["prerelease"]
+            or not release.get("immutable")):
+        raise ValueError(f"GitHub has not confirmed the immutable public release {tag}.")
+    assets = {asset["name"]: asset for asset in release["assets"]}
+    actual = {name: [a["size"], a["digest"]] for name, a in assets.items()}
+    expected = {name: [size, "sha256:" + digest] for name, (size, digest) in approved["assets"].items()}
+    if (actual != expected or len(assets) != len(release["assets"])
+            or any(a["state"] != "uploaded" for a in assets.values())):
+        raise ValueError(f"The files in {tag} differ from the approved downloads.")
+    if any(name.lower().endswith(".vdi") for name in assets):
+        raise ValueError(f"{tag} offers a standalone VDI.")
+    for name in ("SHA256SUMS-downloads.txt", "START-HERE.txt", "IMAGE-INFO.txt",
+                 "desktop.png", "verification.txt", "PACKAGES.txt"):
+        if name not in assets:
+            raise ValueError(f"{tag} is missing {name}.")
+    with urlopen(assets["IMAGE-INFO.txt"]["browser_download_url"], timeout=90) as response:
+        data = response.read()
+    info = data.decode().splitlines()
+    if (hashlib.sha256(data).hexdigest() != approved["assets"]["IMAGE-INFO.txt"][1]
+            or f"Disk filename: {disk['name']}.vdi" not in info
+            or f"SHA-256 of the disk before its first start: {disk['sha256']}" not in info):
+        raise ValueError(f"The published disk information in {tag} does not match the test record.")
+    stem = disk["name"]
+    parts = sorted(n for n in assets if re.fullmatch(r".+\.(zip|z[0-9]{2})", n))
+    if parts != [f"{stem}.z{k:02d}" for k in range(1, len(parts))] + [stem + ".zip"]:
+        raise ValueError(f"The ZIP parts do not form a complete set for {stem} in {tag}.")
+    return [assets[name] for name in parts]
+
+
 def update(repository):
     profiles = json.loads((CONFIG / "editions.json").read_text())
     identities = json.loads((CONFIG / "original-disks.json").read_text())
-    if profiles.keys() != identities.keys():
-        raise ValueError("The original disk list must contain exactly the configured editions.")
     published = json.loads((CONFIG / "verified-releases.json").read_text())
     if repository != published["repository"]:
         raise ValueError("The approved downloads belong to another repository.")
-    releases = []
-    for page in range(1, 21):
-        page_data = api(repository, f"releases?per_page=100&page={page}")
-        releases.extend(page_data)
-        if len(page_data) < 100:
-            break
+    if not profiles.keys() == identities.keys() == published["editions"].keys():
+        raise ValueError("Each edition needs an original disk checksum and an approved release.")
     prefix = f"https://github.com/{repository}/releases"
     source = (ROOT / "README.md").read_text()
     top, separator, body = source.partition("\n## Download and extract your virtual disk")
     if not separator:
         raise ValueError("The README must have its download and extraction section.")
-    rows = top.splitlines()
-    table = [i for i,line in enumerate(rows) if line.startswith("| ")][2:]
-    if len(table) != len(profiles):
-        raise ValueError("Check the number of editions in the download table.")
-    jobs = {}
-    finished = []
-    for row, (edition, profile) in zip(table, profiles.items()):
-        ident = identities[edition]
-        pattern = rf"^development-zip-{re.escape(edition)}-([0-9]+)-([0-9]+)$"
-        candidates = sorted((r for r in releases if re.fullmatch(pattern, r["tag_name"])
-                             and r["prerelease"] and not r["draft"]), key=lambda r:r["id"], reverse=True)
-        for release in candidates:
-            tag = release["tag_name"]
-            run, attempt = re.fullmatch(pattern, tag).groups()
-            if (run,attempt) not in jobs:
-                jobs[run,attempt] = api(repository, f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")["jobs"]
-            if not any(j["name"] == f"Make the {edition} download" and j["conclusion"] == "success"
-                       and any(s["name"] == "Download the public ZIP without signing in and compare the extracted disk"
-                               and s["conclusion"] == "success" for s in j["steps"])
-                       for j in jobs[run,attempt]):
-                continue
-            approved = published["editions"].get(edition)
-            if approved and release["id"] == approved["id"]:
-                tag = approved["tag"]
-                release = next((r for r in releases if r["tag_name"] == tag), None)
-                if not release or release["draft"] or release["prerelease"] or not release.get("immutable"):
-                    raise ValueError(f"GitHub has not confirmed the public release for {edition}.")
-                actual = {a["name"]: [a["size"], a["digest"]] for a in release["assets"]}
-                expected = {name: [size, "sha256:" + digest]
-                            for name, (size, digest) in approved["assets"].items()}
-                if actual != expected:
-                    raise ValueError(f"The public files for {edition} differ from the approved downloads.")
-            assets = {a["name"]: a for a in release["assets"]}
-            if any(k.lower().endswith(".vdi") for k in assets):
-                raise ValueError(f"{tag} offers a standalone VDI.")
-            for required in ("SHA256SUMS-downloads.txt","START-HERE.txt","IMAGE-INFO.txt",
-                             "desktop.png","verification.txt","PACKAGES.txt"):
-                if required not in assets:
-                    raise ValueError(f"{tag} is missing {required}.")
-            with urlopen(assets["IMAGE-INFO.txt"]["browser_download_url"], timeout=90) as response:
-                info = response.read().decode()
-            if f"SHA-256 of the disk before its first start: {ident['sha256']}\n" not in info:
-                raise ValueError(f"Original disk checksum mismatch in {tag}.")
-            parts = sorted(n for n in assets if re.fullmatch(re.escape(ident["name"]) + r"\.(zip|z[0-9]{2})", n))
-            if parts != [f"{ident['name']}.z{k:02d}" for k in range(1,len(parts))] + [ident["name"] + ".zip"]:
-                raise ValueError(f"The ZIP parts do not form a complete set in {tag}.")
-            size = sum(assets[n]["size"] for n in parts) / 1e9
-            links = " · ".join(f"[{'ZIP' if n.endswith('.zip') else Path(n).suffix}]({assets[n]['browser_download_url']})"
-                               for n in parts)
-            fields = [cell.strip() for cell in rows[row].strip("|").split("|")]
-            if len(fields) != 6 or fields[2:4] != list(map(str,[profile["memory"],profile["processors"]])):
-                raise ValueError(f"Hardware settings do not match for {edition}.")
-            fields[4:] = [f"{size:.2f} GB",links]
-            rows[row] = "| " + " | ".join(fields) + " |"
-            previous = [profile["original"]] + [item["tag_name"] for item in candidates]
-            if approved:
-                previous.append(approved["tag"])
-            for old in previous:
-                body = body.replace(f"{prefix}/download/{old}/",f"{prefix}/download/{tag}/")
-                body = body.replace(f"{prefix}/tag/{old})",f"{prefix}/tag/{tag})")
-            body = body.replace(f"](docs/screenshots/{edition}.png)", f"]({prefix}/download/{tag}/desktop.png)")
-            finished.append(edition)
-            print(f"{edition}: {len(parts)} ZIP file(s), {size:.2f} GB, {ident['sha256']}")
-            break
-    if len(finished) == len(profiles):
-        rows = [r for r in rows if not r.startswith("> This is the development branch.")]
-    result = "\n".join(rows).rstrip() + "\n" + separator + body
+    lines = top.splitlines()
+    for edition, (number, fields) in download_rows(lines, profiles).items():
+        approved = published["editions"][edition]
+        disk = identities[edition]
+        tag = approved["tag"]
+        parts = verified_parts(repository, approved, disk)
+        size = sum(part["size"] for part in parts) / 1e9
+        links = []
+        for part in parts:
+            name = part["name"]
+            label = "ZIP" if name.endswith(".zip") else Path(name).suffix
+            links.append(f"[{label}]({prefix}/download/{tag}/{name})")
+        fields[4:] = [f"{size:.2f} GB", " · ".join(links)]
+        lines[number] = "| " + " | ".join(fields) + " |"
+        for old in {profiles[edition].get("original"), approved["source"]} - {None}:
+            body = body.replace(f"{prefix}/download/{old}/", f"{prefix}/download/{tag}/")
+            body = body.replace(f"{prefix}/tag/{old})", f"{prefix}/tag/{tag})")
+        body = body.replace(f"](docs/screenshots/{edition}.png)", f"]({prefix}/download/{tag}/desktop.png)")
+        body = body.replace(f"](#release-{edition})", f"]({prefix}/tag/{tag})")
+        print(f"{fields[0]}: {len(parts)} ZIP file(s), {size:.2f} GB, {disk['sha256']}")
+    lines = [line for line in lines if not line.startswith("> This is the development branch.")]
+    result = "\n".join(lines).rstrip() + "\n" + separator + body
     if source != result:
         (ROOT / "README.md").write_text(result)
-    pending = ", ".join(sorted(set(profiles)-set(finished)))
-    if pending:
-        print("Still awaiting a publicly verified ZIP: " + pending)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("repository", help="The repository in AlfredoLlaquet/name form")
-    args = parser.parse_args()
-    if args.repository not in {"AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox",
-                               "AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox",
-                               "AlfredoLlaquet/OtherBSD-VM-for-VirtualBox"}:
-        parser.error("Choose one of the three BSD desktop repositories.")
-    update(args.repository)
+    parser.add_argument("repository", choices=["AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox"])
+    update(parser.parse_args().repository)

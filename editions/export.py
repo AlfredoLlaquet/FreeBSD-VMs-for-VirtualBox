@@ -13,6 +13,7 @@ import threading
 import time
 
 from emulator import machine
+from freebsd import EDITIONS
 from remote import Guest, available_port
 
 
@@ -25,7 +26,7 @@ def finish_first_boot(work):
     (seed / "meta-data").write_text("instance-id: mvm-finish-firstboot\n")
     (seed / "user-data").write_text(
         "#!/bin/sh\nset -eu\n"
-        "sysrc nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO sshd_enable=YES\n"
+        "sysrc nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO firstboot_freebsd_update_enable=NO sshd_enable=YES\n"
         "rm -f /firstboot /firstboot-reboot /var/cache/nuageinit/runcmds /var/cache/nuageinit/user_data\n")
     iso = work / "finish-firstboot.iso"
     subprocess.run(["genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", str(iso), str(seed)], check=True)
@@ -52,9 +53,9 @@ def wait_for_login(guest, process, console):
 
 
 def main():
-    edition = sys.argv[1]
-    if edition not in ("xfce", "gnome", "plasma", "cwm"):
-        raise ValueError(edition)
+    if sys.argv[1] not in EDITIONS:
+        raise ValueError(f"Unknown FreeBSD edition: {sys.argv[1]}")
+    edition = EDITIONS[sys.argv[1]]
     disk = Path(sys.argv[2]).resolve(strict=True)
     out = Path(sys.argv[3]).resolve()
     if out.exists():
@@ -85,10 +86,12 @@ def main():
                 seed = finish_first_boot(work)
                 with machine(overlay, "qcow2", 6144, host, port, evidence, disposable=False, seed=seed) as (_, vm):
                     wait_for_login(guest, vm, evidence / "console.log")
+                    print(guest.check_freebsd(edition), flush=True)
                     url = f"http://10.0.2.2:{server.server_port}/{bundle}"
                     command = ("set -e; mkdir -p /tmp/mvm-edition; cd /tmp/mvm-edition; "
                                f"fetch -qo bundle.tgz {shlex.quote(url)}; tar -xzf bundle.tgz; "
-                               f"/bin/sh provision.sh {edition}; cd /; rm -r /tmp/mvm-edition; sync; "
+                               f"/bin/sh provision.sh {edition.desktop} {edition.hostname}; "
+                               "cd /; rm -r /tmp/mvm-edition; sync; "
                                "/sbin/shutdown -p now && echo MVM_SHUTDOWN_SCHEDULED")
                     # Provisioning removes the build machine's SSH host keys. Request
                     # the clean shutdown through the already authenticated connection.

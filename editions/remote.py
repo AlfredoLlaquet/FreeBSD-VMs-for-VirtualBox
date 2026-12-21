@@ -1,6 +1,7 @@
 """Guest authentication, QMP keyboard input and polling shared by the image checks."""
 import json
 import os
+import re
 import shlex
 import socket
 import subprocess
@@ -112,6 +113,18 @@ class Guest:
         return subprocess.run(self.ssh + ["desktop@127.0.0.1", command],
                               stdin=subprocess.DEVNULL, capture_output=True, text=True,
                               timeout=timeout, env=self.environment)
+
+    def check_freebsd(self, edition):
+        """Check the guest itself before configuring a checkpoint or accepting a disk."""
+        command = "export PATH=/bin:/sbin:/usr/bin:/usr/sbin; hostname -s && freebsd-version -ru"
+        lines = checked(self.run(command), "Reading the guest name and FreeBSD versions").splitlines()
+        if len(lines) != 3 or lines[0] != edition.hostname:
+            raise RuntimeError(f"Expected the guest {edition.hostname}. The guest returned {lines!r}.")
+        # A patch can update userland without replacing the kernel.
+        release = re.compile(re.escape(edition.version) + r"-RELEASE(?:-p[0-9]+)?")
+        if not all(release.fullmatch(line) for line in lines[1:]):
+            raise RuntimeError(f"Expected FreeBSD {edition.version}. The guest returned {lines!r}.")
+        return f"Guest {lines[0]} runs kernel {lines[1]} and userland {lines[2]}."
 
     def root(self, command, timeout):
         # Authenticate to su on the guest PTY after its password prompt. Root SSH stays disabled.

@@ -16,7 +16,6 @@ TERMINALS = {'xfce': 'To open a terminal, press Alt+F2, type xterm and press Ent
  'hellosystem': 'Click the desktop to activate Filer. On a PC keyboard, press left Alt+T to open '
                 'QTerminal.'}
 AUTOMATIC = ['ghostbsd', 'nomadbsd', 'hellosystem']
-WORKSPACE = []
 
 
 def write(text):
@@ -32,6 +31,11 @@ def main(edition, filename):
     profile = PROFILES[edition]
     os_name = profile["os"]
     name = profile["name"]
+    desktop = profile.get("desktop", edition)
+    if desktop == "xfce":
+        expected = f"FreeBSD-{profile['version']}-Xfce-amd64.vdi"
+        if filename != expected:
+            raise SystemExit(f"The disk for {name} must be named {expected}. Received {filename}.")
     base = filename.removesuffix(".vdi")
     efi = "Check Use EFI." if profile["efi"] else "Leave Use EFI unchecked."
     account = "nomad" if edition == "nomadbsd" else "desktop"
@@ -45,8 +49,8 @@ The operating system and desktop are already installed. You need VirtualBox 7.2 
 Download and extract your virtual disk
 
 1. Download {base}.zip and any numbered parts with the same name ending in .z01, .z02 and so on. Save them together in one folder.
-2. Open {base}.zip and extract all six files. For a split ZIP, use a program that supports split ZIP files, such as 7-Zip. Extract the archive just once.
-3. Keep {filename} in a permanent folder. VirtualBox will use that same file every time you start the machine.
+2. Open {base}.zip and extract all six files into a new folder for this machine. Each machine comes with its own copy of START-HERE.txt and other files with the same names. For a split ZIP, use an archive manager such as 7-Zip. Extract the archive just once.
+3. Keep {filename} in that folder. VirtualBox will use that same file every time you start the machine.
 
 On a FreeBSD host, you can install 7-Zip as root with pkg install 7-zip. To extract this edition, open a terminal in the folder containing the downloaded files and run:
 7zz x {base}.zip
@@ -83,33 +87,19 @@ Start your virtual machine
 
 Select the machine in VirtualBox Manager and click Start. Wait for the graphical desktop or sign-in screen. Click inside the window before typing.
 """)
-    if edition in WORKSPACE:
-        write(f"""
-Sign in and change your password
-
-{("NextBSD signs you in automatically as admin and opens Workspace. The initial password is blank." if edition == "nextbsd" else "At the sign-in screen, enter admin as the username. Leave Password blank and press Enter. Gershwin then opens Workspace.")}
-
-{TERMINALS[edition]}
-Type passwd and press Enter. If asked for the current password, press Enter. Type your new password twice as prompted. The terminal does not display the characters you type.
-
-Shut down your virtual machine
-
-Save your work. Open the desktop menu at the top left and choose Shut Down. Wait until VirtualBox Manager shows Powered Off.
-""")
+    if edition in AUTOMATIC:
+        sign_in = (f"The system takes you straight to the desktop and signs you in as {account}. "
+                   "If you see a sign-in screen, use that username and the initial password OpenSesame.")
     else:
-        if edition in AUTOMATIC:
-            sign_in = (f"The system takes you straight to the desktop and signs you in as {account}. "
-                       "If you see a sign-in screen, use that username and the initial password OpenSesame.")
-        else:
-            sign_in = ("At the sign-in screen, enter desktop as the username and press Enter. "
-                       "Type OpenSesame as the password and press Enter again.")
-        write(f"""
+        sign_in = ("At the sign-in screen, enter desktop as the username and press Enter. "
+                   "Type OpenSesame as the password and press Enter again.")
+    write(f"""
 Sign in and change your passwords
 
 {sign_in}
 The initial keyboard layout is US English. Passwords are case-sensitive. Both initial passwords are public. Change them before you allow anyone to connect to the machine over a network.
 
-{TERMINALS[edition]}
+{TERMINALS[desktop]}
 
 In the terminal, press Enter after each command or password. You will not see the characters as you type a password.
 
@@ -122,10 +112,8 @@ Shut down your virtual machine
 
 Save your work. Use the desktop's power menu, or open a terminal, type su - and enter your new administrator password. Type shutdown -p now and press Enter. Wait until VirtualBox Manager shows Powered Off.
 """)
-    if edition == "gnome":
-        setting = ("turn off Automatic Screen Blank under Power Saving" if os_name == "OpenBSD"
-                   else "set Screen Blank to Never")
-        write(f"If GNOME keeps returning to the lock screen after you sign in, open Settings > Power and {setting} as soon as you reach the desktop.")
+    if desktop == "gnome":
+        write("If GNOME keeps returning to the lock screen after you sign in, open Settings > Power and set Screen Blank to Never as soon as you reach the desktop.")
     write(f"""
 Troubleshooting
 
@@ -138,7 +126,7 @@ Checking the download
 SHA256SUMS-downloads.txt on the release page lists one SHA-256 checksum for each part of the ZIP. SHA256SUMS inside the ZIP lists the checksum of {filename}. Check the disk before you start it for the first time. Starting the machine writes to the disk and changes its checksum.
 
 Full instructions and screenshots
-https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox#readme
+https://github.com/AlfredoLlaquet/FreeBSD-VMs-for-VirtualBox#readme
 """)
 
 

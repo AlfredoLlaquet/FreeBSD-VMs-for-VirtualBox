@@ -2,8 +2,9 @@
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
 cd /tmp/mvm-edition
-edition=$1
-sysrc dbus_enable=YES sshd_enable=YES nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO
+desktop=$1
+machine_name=$2
+sysrc dbus_enable=YES sshd_enable=YES nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO firstboot_freebsd_update_enable=NO
 sysrc vboxguest_enable=NO vboxservice_enable=NO
 # Keep the optional additions installed without launching their client for a
 # hardware profile that deliberately has no guest kernel service.
@@ -18,7 +19,7 @@ DESKTOP
 # Preserve the vendor backdrop and give the new desktop the whole screen.
 setup=/usr/local/etc/X11/xdm/Xsetup_0
 if [ -f "$setup" ]; then sed -i '' '/^[^#].*\/xconsole[[:space:]]/s/^/# /' "$setup"; fi
-sysrc hostname="fbsd-$edition" ifconfig_em0=SYNCDHCP
+sysrc hostname="$machine_name" ifconfig_em0=SYNCDHCP
 # The VBoxVideo Xorg driver can disable the only monitor as GNOME switches
 # from the greeter to its desktop. BIOS VESA keeps a visible framebuffer.
 install -d /usr/local/etc/X11/xorg.conf.d
@@ -40,7 +41,7 @@ XORG
 if ! grep -qs '^[^#]*[[:space:]]/proc[[:space:]]\+procfs' /etc/fstab; then
     printf 'proc\t/proc\tprocfs\trw\t0\t0\n' >> /etc/fstab
 fi
-case "$edition" in
+case "$desktop" in
   gnome)
     sysrc gdm_enable=YES xdm_enable=NO
     config=/usr/local/etc/gdm/custom.conf
