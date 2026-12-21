@@ -85,7 +85,8 @@ class PublicationTests(unittest.TestCase):
     def test_reject_duplicate_missing_or_mistyped_label(self):
         profiles = {"xfce": self.profiles["xfce"]}
         row = "| FreeBSD 15.1 Xfce | Xfce | 3072 | 2 | ... | ... |"
-        for lines in ([row, row], [], [row.replace("15.1", "15.2")], [row.replace("3072", "1024")]):
+        unknown = row.replace("15.1", "15.2")
+        for lines in ([row, row], [], [unknown], [row, unknown], [row.replace("3072", "1024")]):
             with self.subTest(lines=lines), self.assertRaises(ValueError):
                 update_readme.download_rows(lines, profiles)
 

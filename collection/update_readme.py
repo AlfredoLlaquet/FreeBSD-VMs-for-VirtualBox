@@ -30,8 +30,10 @@ def download_rows(lines, profiles):
         if not line.startswith("| "):
             continue
         fields = [cell.strip() for cell in line.strip("|").split("|")]
-        if fields[0] not in labels:
+        if fields[0] == "Edition" or re.fullmatch(r":?-{3,}:?", fields[0]):
             continue
+        if fields[0] not in labels:
+            raise ValueError(f'The download table contains an unknown edition, {fields[0]}.')
         edition = labels[fields[0]]
         if edition in rows:
             raise ValueError(f'The download table lists {fields[0]} twice.')
